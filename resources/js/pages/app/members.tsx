@@ -1,17 +1,33 @@
 import { Head, router } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { exportMembers } from '@/actions/App/Http/Controllers/MemberController';
-import { BulkActionBar } from '@/components/members/bulk-action-bar';
-import { MembersEmptyState } from '@/components/members/empty-state';
-import { FilterChips } from '@/components/members/filter-chips';
-import { MembersPageHeader } from '@/components/members/page-header';
-import { MembersToolbar } from '@/components/members/toolbar';
+import { toast } from 'sonner';
+import {
+    bulkDestroy,
+    exportMembers,
+} from '@/actions/App/Http/Controllers/MemberController';
+import { EntityEmptyState } from '@/components/entities/empty-state';
+import { EntityFilterChips } from '@/components/entities/filter-chips';
+import type { EntityFilterChip } from '@/components/entities/filter-chips';
+import { EntityPageHeader } from '@/components/entities/page-header';
+import type {
+    EntityHeaderMetric,
+    EntityHeaderSegment,
+} from '@/components/entities/page-header';
+import { EntitySelectionActionBar } from '@/components/entities/selection-action-bar';
+import { EntityToolbar } from '@/components/entities/toolbar';
+import { EntityViewSwitcher } from '@/components/entities/view-switcher';
+import { FilterMenu } from '@/components/members/filter-menu';
 import {
     compact,
     FILTER_STORAGE_KEY,
+    GENDER_OPTIONS,
+    JOINED_PERIOD_LABELS,
     normalizeFilters,
     readStoredView,
+    STATUS_OPTIONS,
+    TYPE_OPTIONS,
+    VIEW_MODES,
     useDebouncedInertiaReload,
 } from '@/components/members/utils';
 import { MembersCardView } from '@/components/members/view/card';
@@ -393,15 +409,71 @@ export default function MembersPage({
         window.location.assign(exportMembers.url({ query: compact(filters) }));
     };
 
+    const headerSegments = useMemo<EntityHeaderSegment[]>(() => {
+        const active = pageStats.active;
+        const visitors = pageStats.visitors;
+        const others = Math.max(pageStats.total - active - visitors, 0);
+
+        return [
+            { key: 'active', label: 'Active', value: active, accent: true },
+            { key: 'visitors', label: 'Visitors', value: visitors },
+            { key: 'others', label: 'Others', value: others },
+        ];
+    }, [pageStats]);
+
+    const headerMetrics = useMemo<EntityHeaderMetric[]>(() => {
+        const percent = (value: number) =>
+            pageStats.total > 0
+                ? Math.round((value / pageStats.total) * 100)
+                : 0;
+
+        return [
+            {
+                key: 'active',
+                label: 'Active',
+                value: pageStats.active,
+                helper: `${percent(pageStats.active)}% of total`,
+            },
+            {
+                key: 'visitors',
+                label: 'Visitors',
+                value: pageStats.visitors,
+                helper: `${percent(pageStats.visitors)}% of total`,
+            },
+            {
+                key: 'new-this-month',
+                label: 'New this month',
+                value: pageStats.new_this_month,
+                helper: newMembersThisMonthHelper(pageStats.new_this_month),
+            },
+        ];
+    }, [pageStats]);
+
+    const chips = useMemo(
+        () => buildMemberFilterChips(filters, pageGroups, pageFamilies),
+        [filters, pageGroups, pageFamilies],
+    );
+
     return (
         <>
             <Head title="members" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <MembersPageHeader
-                    stats={pageStats}
+                <EntityPageHeader
+                    title="Members"
+                    description="People, visitors, and prospects in your church."
+                    snapshotLabel="Directory snapshot"
+                    total={pageStats.total}
+                    totalLabel={`${pageStats.total === 1 ? 'person' : 'people'} in your directory`}
+                    helperBadge={newMembersThisMonthHelper(
+                        pageStats.new_this_month,
+                    )}
+                    segments={headerSegments}
+                    metrics={headerMetrics}
                     canCreate={pageCan.create}
-                    canExport={pageCan.export}
+                    createLabel="Add member"
                     onAdd={() => setIsCreateMemberOpen(true)}
+                    canExport={pageCan.export}
+                    exportLabel="Export"
                     onExport={handleExport}
                 />
                 {mockData && (
@@ -413,19 +485,36 @@ export default function MembersPage({
                     </div>
                 )}
                 <div className="flex flex-col gap-3">
-                    <MembersToolbar
-                        filters={filters}
-                        groups={pageGroups}
-                        families={pageFamilies}
-                        view={view}
-                        onViewChange={setView}
-                        onFiltersChange={updateFilters}
-                        onClearFilters={clearFilters}
+                    <EntityToolbar
+                        searchPlaceholder="Search name, email, phone, number…"
+                        searchValue={filters.search ?? ''}
+                        onSearchChange={(value) =>
+                            updateFilters({
+                                ...filters,
+                                search: value || undefined,
+                            })
+                        }
+                        filterControl={
+                            <FilterMenu
+                                filters={filters}
+                                groups={pageGroups}
+                                families={pageFamilies}
+                                onChange={updateFilters}
+                                onClear={clearFilters}
+                            />
+                        }
+                        viewControl={
+                            <EntityViewSwitcher
+                                layoutId="members-view-pill"
+                                options={VIEW_MODES}
+                                value={view}
+                                onChange={setView}
+                            />
+                        }
+                        animated
                     />
-                    <FilterChips
-                        filters={filters}
-                        groups={pageGroups}
-                        families={pageFamilies}
+                    <EntityFilterChips
+                        chips={chips}
                         onRemove={removeFilter}
                         onClearAll={clearFilters}
                     />
@@ -440,7 +529,11 @@ export default function MembersPage({
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
                             >
-                                <MembersEmptyState
+                                <EntityEmptyState
+                                    singularLabel="member"
+                                    pluralLabel="members"
+                                    createLabel="Add member"
+                                    description="Add your first member to start building your church directory."
                                     hasFilters={hasActiveFilters}
                                     onClearFilters={clearFilters}
                                     canCreate={pageCan.create}
@@ -494,9 +587,44 @@ export default function MembersPage({
                     settings={settings}
                 />
 
-                <BulkActionBar
+                <EntitySelectionActionBar
                     selectedIds={selectedIdsList}
+                    singularLabel="member"
+                    pluralLabel="members"
+                    deleteDescription="This permanently removes the selected profiles. Members linked to a user account are skipped automatically."
                     onClear={clearSelection}
+                    canExport
+                    canDelete
+                    onExport={() => {
+                        window.location.assign(
+                            exportMembers.url({
+                                query: { ids: selectedIdsList },
+                            }),
+                        );
+                    }}
+                    onDelete={() =>
+                        new Promise<void>((resolve, reject) => {
+                            router.post(
+                                bulkDestroy.url(),
+                                { ids: selectedIdsList },
+                                {
+                                    preserveScroll: true,
+                                    preserveState: false,
+                                    onSuccess: () => resolve(),
+                                    onError: () => {
+                                        toast.error(
+                                            'Could not delete the selected members',
+                                        );
+                                        reject(
+                                            new Error(
+                                                'Failed to delete members',
+                                            ),
+                                        );
+                                    },
+                                },
+                            );
+                        })
+                    }
                 />
             </div>
         </>
@@ -508,3 +636,108 @@ MembersPage.layout = (page: React.ReactNode) => (
         {page}
     </AppLayout>
 );
+
+type MemberFilterChip = EntityFilterChip<keyof MembersFilters>;
+
+function buildMemberFilterChips(
+    filters: MembersFilters,
+    groups: MembersPageProps['groups'],
+    families: MembersPageProps['families'],
+): MemberFilterChip[] {
+    const chips: MemberFilterChip[] = [];
+    const statusLabel = STATUS_OPTIONS.find(
+        (o) => o.value === filters.status,
+    )?.label;
+
+    if (statusLabel) {
+        chips.push({ key: 'status', label: 'Status', value: statusLabel });
+    }
+
+    const typeLabel = TYPE_OPTIONS.find((o) => o.value === filters.type)?.label;
+
+    if (typeLabel) {
+        chips.push({ key: 'type', label: 'Type', value: typeLabel });
+    }
+
+    const genderLabel = GENDER_OPTIONS.find(
+        (o) => o.value === filters.gender,
+    )?.label;
+
+    if (genderLabel) {
+        chips.push({ key: 'gender', label: 'Gender', value: genderLabel });
+    }
+
+    const groupName = groups.find(
+        (group) => group.id === filters.group_id,
+    )?.name;
+
+    if (groupName) {
+        chips.push({ key: 'group_id', label: 'Group', value: groupName });
+    }
+
+    const familyName = families.find(
+        (family) => family.id === filters.family_id,
+    )?.name;
+
+    if (familyName) {
+        chips.push({ key: 'family_id', label: 'Family', value: familyName });
+    }
+
+    const joinedValue = formatJoinedFilterValue(filters);
+
+    if (joinedValue) {
+        chips.push({
+            key: 'joined_period',
+            label: 'Date joined',
+            value: joinedValue,
+        });
+    }
+
+    return chips;
+}
+
+function formatJoinedFilterValue(filters: MembersFilters): string | null {
+    if (!filters.joined_period) {
+        return null;
+    }
+
+    if (filters.joined_period === 'custom') {
+        if (filters.joined_from && filters.joined_to) {
+            return `${formatMembersIsoDate(filters.joined_from)} - ${formatMembersIsoDate(filters.joined_to)}`;
+        }
+
+        if (filters.joined_from) {
+            return `From ${formatMembersIsoDate(filters.joined_from)}`;
+        }
+
+        if (filters.joined_to) {
+            return `Until ${formatMembersIsoDate(filters.joined_to)}`;
+        }
+
+        return null;
+    }
+
+    return JOINED_PERIOD_LABELS[filters.joined_period] ?? null;
+}
+
+function formatMembersIsoDate(value: string): string {
+    const date = new Date(`${value}T00:00:00`);
+
+    return Number.isNaN(date.getTime())
+        ? value
+        : date.toLocaleDateString(undefined, {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+          });
+}
+
+function newMembersThisMonthHelper(count: number): string {
+    if (count === 0) {
+        return 'No one joined yet this month.';
+    }
+
+    const monthName = new Date().toLocaleString(undefined, { month: 'long' });
+
+    return `Since ${monthName} 1`;
+}
