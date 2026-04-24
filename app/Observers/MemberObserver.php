@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Observers;
+
+use App\Enums\MembershipStatus;
+use App\Models\Group;
+use App\Models\Member;
+
+class MemberObserver
+{
+    /**
+     * Handle the Member "updated" event.
+     */
+    public function updated(Member $member): void
+    {
+        // If status changed from Active to something else
+        if ($member->wasChanged('membership_status')
+            && $member->getOriginal('membership_status') === MembershipStatus::Active
+            && $member->membership_status !== MembershipStatus::Active) {
+
+            $this->cleanupGroupMemberships($member);
+        }
+    }
+
+    /**
+     * Handle the Member "deleted" event.
+     */
+    public function deleted(Member $member): void
+    {
+        $this->cleanupGroupMemberships($member);
+    }
+
+    /**
+     * Cleanup group memberships and leadership for a member that is no longer active.
+     */
+    private function cleanupGroupMemberships(Member $member): void
+    {
+        // 1. Mark them as left in all active groups
+        $member->groups()->updateExistingPivot(
+            $member->groups->pluck('id')->all(),
+            ['left_at' => now()->toDateString()]
+        );
+
+        // 2. Remove them as leader of any group
+        Group::query()
+            ->where('leader_id', $member->id)
+            ->update(['leader_id' => null]);
+    }
+}
