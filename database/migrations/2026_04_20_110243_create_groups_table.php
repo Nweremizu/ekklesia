@@ -24,10 +24,8 @@ return new class extends Migration
                 ->nullOnDelete();
 
             // Hierarchy: a group can have a parent (e.g. "Choir" under "Worship Ministry")
-            $table->foreignUuid('parent_group_id')
-                ->nullable()
-                ->constrained('groups')
-                ->nullOnDelete();
+            // Self-reference deferred to Schema::table block to avoid PostgreSQL constraint issues
+            $table->foreignUuid('parent_group_id')->nullable();
 
             $table->boolean('is_active')->default(true);
 
@@ -42,6 +40,15 @@ return new class extends Migration
             $table->index('type');
             $table->index('is_active');
             $table->index('leader_id');
+            $table->index('parent_group_id');
+        });
+
+        // Defer self-reference FK to ensure table exists before constraint
+        Schema::table('groups', function (Blueprint $table) {
+            $table->foreign('parent_group_id')
+                ->references('id')
+                ->on('groups')
+                ->nullOnDelete();
         });
 
         // ── Pivot: members <-> groups ──────────────────────────────────
@@ -68,6 +75,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        Schema::table('groups', function (Blueprint $table) {
+            $table->dropForeign(['parent_group_id']);
+        });
+
         Schema::dropIfExists('group_member');
         Schema::dropIfExists('groups');
     }
