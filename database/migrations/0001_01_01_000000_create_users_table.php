@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('status')->default('pending');
 
             // Invitation tracking
-            $table->foreignUuid('invited_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('invited_by')->nullable();
 
             $table->rememberToken();
             $table->timestamps();
@@ -33,6 +33,13 @@ return new class extends Migration
             $table->index('email');
             $table->index('created_at');
             $table->index('updated_at');
+        });
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->foreign('invited_by')
+                ->references('id')
+                ->on('users')
+                ->nullOnDelete();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -56,6 +63,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropForeign(['invited_by']);
+        });
+
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
