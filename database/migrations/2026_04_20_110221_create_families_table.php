@@ -14,7 +14,7 @@ return new class extends Migration
 
             $table->string('name'); // e.g. "The Adeyemi Family"
 
-            // Set after first member is created — nullable to avoid circular FK issue
+            // Set after first member is created — FK constraint added in separate migration
             $table->foreignUuid('head_id')->nullable();
 
             $table->timestamps();
@@ -22,21 +22,10 @@ return new class extends Migration
             $table->index('church_id');
             $table->index('head_id');
         });
-
-        Schema::table('families', function (Blueprint $table) {
-            $table->foreign('head_id')
-                ->references('id')
-                ->on('members')
-                ->nullOnDelete();
-        });
     }
 
     public function down(): void
     {
-        Schema::table('families', function (Blueprint $table) {
-            $table->dropForeign(['head_id']);
-        });
-
         Schema::dropIfExists('families');
     }
 };
