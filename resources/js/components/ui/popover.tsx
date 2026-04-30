@@ -1,11 +1,11 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { motion, type HTMLMotionProps, useReducedMotion } from "motion/react"
+import { motion, type HTMLMotionProps, type Transition, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
-const POPUP_OPEN_SPRING = { type: "spring", stiffness: 430, damping: 30, mass: 0.82 }
-const POPUP_CLOSE_SPRING = { type: "spring", stiffness: 540, damping: 36, mass: 0.74 }
+const POPUP_OPEN_SPRING: Transition = { type: "spring", stiffness: 430, damping: 30, mass: 0.82 }
+const POPUP_CLOSE_SPRING: Transition = { type: "spring", stiffness: 540, damping: 36, mass: 0.74 }
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />

@@ -1,23 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\GroupType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
+#[Fillable([
+    'church_id', 'name', 'type', 'description',
+    'leader_id', 'parent_group_id', 'is_active',
+    'meeting_day', 'meeting_time', 'meeting_location',
+])]
 class Group extends Model
 {
     use HasFactory, HasUuids;
 
-    protected $fillable = [
-        'church_id', 'name', 'type', 'description',
-        'leader_id', 'parent_group_id', 'is_active',
-        'meeting_day', 'meeting_time', 'meeting_location',
-    ];
-
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -27,6 +31,7 @@ class Group extends Model
         ];
     }
 
+    #[Override]
     protected static function booted(): void
     {
         static::addGlobalScope('church', function (Builder $builder) {

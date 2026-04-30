@@ -1,22 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Permissions\Permission;
 use Database\Factories\RoleFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Override;
 
+#[Fillable(['church_id', 'name', 'description', 'is_system', 'permissions'])]
 class Role extends Model
 {
     /** @use HasFactory<RoleFactory> */
     use HasFactory, HasUuids;
 
-    protected $fillable = ['church_id', 'name', 'description', 'is_system', 'permissions'];
-
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -57,10 +61,7 @@ class Role extends Model
         }
 
         $domain = explode('.', $needle, 2)[0] ?? null;
-        if ($domain !== null && in_array($domain.'.*', $granted, true)) {
-            return true;
-        }
 
-        return false;
+        return $domain !== null && in_array($domain.'.*', $granted, true);
     }
 }

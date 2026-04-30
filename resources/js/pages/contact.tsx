@@ -84,8 +84,8 @@ const labelClassName =
     'text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500';
 
 export default function Contact({
-                                    canRegister = true,
-                                }: {
+    canRegister = true,
+}: {
     canRegister?: boolean;
 }) {
     const { auth } = usePage().props as unknown as { auth: { user: unknown } };
@@ -123,7 +123,10 @@ export default function Contact({
 
                 <header className="sticky top-0 z-30 border-b border-white/10 bg-background/85 px-4 py-4 backdrop-blur md:px-6">
                     <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
-                        <Link href="/" className="group inline-flex items-center gap-3">
+                        <Link
+                            href="/"
+                            className="group inline-flex items-center gap-3"
+                        >
                             <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition-colors group-hover:bg-white/10">
                                 <HugeiconsIcon
                                     icon={Church}
@@ -177,9 +180,10 @@ export default function Contact({
 
                             <FadeInView delay={0.16}>
                                 <p className="mt-6 max-w-[64ch] text-sm leading-relaxed text-neutral-400 sm:text-base">
-                                    Tell us about your congregation, your admin process, and where
-                                    your team needs help. We will point you to the right setup path
-                                    for onboarding, communication, and giving.
+                                    Tell us about your congregation, your admin
+                                    process, and where your team needs help. We
+                                    will point you to the right setup path for
+                                    onboarding, communication, and giving.
                                 </p>
                             </FadeInView>
 
@@ -193,7 +197,10 @@ export default function Contact({
                                 >
                                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                         <div className="space-y-2">
-                                            <Label htmlFor="name" className={labelClassName}>
+                                            <Label
+                                                htmlFor="name"
+                                                className={labelClassName}
+                                            >
                                                 Your name
                                             </Label>
                                             <Input
@@ -202,7 +209,8 @@ export default function Contact({
                                                 onChange={(event) =>
                                                     setForm((prev) => ({
                                                         ...prev,
-                                                        name: event.target.value,
+                                                        name: event.target
+                                                            .value,
                                                     }))
                                                 }
                                                 placeholder="Pastor Adaeze"
@@ -213,7 +221,10 @@ export default function Contact({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="email" className={labelClassName}>
+                                            <Label
+                                                htmlFor="email"
+                                                className={labelClassName}
+                                            >
                                                 Email
                                             </Label>
                                             <Input
@@ -223,7 +234,8 @@ export default function Contact({
                                                 onChange={(event) =>
                                                     setForm((prev) => ({
                                                         ...prev,
-                                                        email: event.target.value,
+                                                        email: event.target
+                                                            .value,
                                                     }))
                                                 }
                                                 placeholder="you@yourchurch.org"
@@ -234,7 +246,10 @@ export default function Contact({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="church" className={labelClassName}>
+                                            <Label
+                                                htmlFor="church"
+                                                className={labelClassName}
+                                            >
                                                 Church name
                                             </Label>
                                             <Input
@@ -243,7 +258,8 @@ export default function Contact({
                                                 onChange={(event) =>
                                                     setForm((prev) => ({
                                                         ...prev,
-                                                        church: event.target.value,
+                                                        church: event.target
+                                                            .value,
                                                     }))
                                                 }
                                                 placeholder="Grace Assembly"
@@ -253,7 +269,10 @@ export default function Contact({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="size" className={labelClassName}>
+                                            <Label
+                                                htmlFor="size"
+                                                className={labelClassName}
+                                            >
                                                 Congregation size
                                             </Label>
                                             <Select
@@ -261,29 +280,37 @@ export default function Contact({
                                                 onValueChange={(value) =>
                                                     setForm((prev) => ({
                                                         ...prev,
-                                                        size: value,
+                                                        size: value ?? '',
                                                     }))
                                                 }
                                             >
                                                 <SelectTrigger
                                                     id="size"
-                                                    className="px-4 py-5.5 h-fit w-full justify-between border border-white/10 bg-black/20  text-sm"
+                                                    className="h-fit w-full justify-between border border-white/10 bg-black/20 px-4 py-5.5 text-sm"
                                                 >
                                                     <SelectValue placeholder="Select a range" />
                                                 </SelectTrigger>
-                                                <SelectContent className="p-1 h-fit">
-                                                    {sizeOptions.map((option) => (
-                                                        <SelectItem key={option} value={option}>
-                                                            {option}
-                                                        </SelectItem>
-                                                    ))}
+                                                <SelectContent className="h-fit p-1">
+                                                    {sizeOptions.map(
+                                                        (option) => (
+                                                            <SelectItem
+                                                                key={option}
+                                                                value={option}
+                                                            >
+                                                                {option}
+                                                            </SelectItem>
+                                                        ),
+                                                    )}
                                                 </SelectContent>
                                             </Select>
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="message" className={labelClassName}>
+                                        <Label
+                                            htmlFor="message"
+                                            className={labelClassName}
+                                        >
                                             How can we help?
                                         </Label>
                                         <textarea
@@ -298,13 +325,14 @@ export default function Contact({
                                             }
                                             required
                                             placeholder="Tell us about your current process, your team size, and what you want to improve first."
-                                            className="w-full resize-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-neutral-500 focus-visible:border-[#C4A882]"
+                                            className="w-full resize-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-foreground transition-colors outline-none placeholder:text-neutral-500 focus-visible:border-[#C4A882]"
                                         />
                                     </div>
 
                                     <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
                                         <p className="text-xs text-neutral-500">
-                                            Your details stay private and are only used to reply.
+                                            Your details stay private and are
+                                            only used to reply.
                                         </p>
                                         <button
                                             type="submit"
@@ -334,7 +362,9 @@ export default function Contact({
                                             key={channel.label}
                                             href={channel.href}
                                             className="group block rounded-2xl border border-white/10 bg-black/20 p-5 transition-colors hover:bg-black/35"
-                                            style={{ transitionDelay: `${index * 20}ms` }}
+                                            style={{
+                                                transitionDelay: `${index * 20}ms`,
+                                            }}
                                         >
                                             <div className="flex items-start gap-4">
                                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#DEDBC8]">
@@ -349,7 +379,9 @@ export default function Contact({
                                                             {channel.label}
                                                         </p>
                                                         <HugeiconsIcon
-                                                            icon={ArrowRight01Icon}
+                                                            icon={
+                                                                ArrowRight01Icon
+                                                            }
                                                             className="h-3.5 w-3.5 -rotate-45 text-neutral-600 transition-all duration-200 group-hover:rotate-0 group-hover:text-[#DEDBC8]"
                                                         />
                                                     </div>
@@ -372,8 +404,9 @@ export default function Contact({
                                         Live walkthrough
                                     </p>
                                     <p className="mt-3 text-sm leading-relaxed text-neutral-400">
-                                        Prefer a guided conversation? Book a 30-minute walkthrough
-                                        and we will map Ekklesia to your ministry workflow.
+                                        Prefer a guided conversation? Book a
+                                        30-minute walkthrough and we will map
+                                        Ekklesia to your ministry workflow.
                                     </p>
                                     <a
                                         href="mailto:hello@ekklesia.app?subject=Demo%20request"
@@ -394,8 +427,8 @@ export default function Contact({
                 <footer className="border-t border-white/10 px-4 py-10 md:px-6">
                     <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-3 text-xs text-neutral-500 sm:flex-row sm:items-center">
                         <p>
-                            &copy; {new Date().getFullYear()} Ekklesia. Crafted for church teams
-                            across Africa.
+                            &copy; {new Date().getFullYear()} Ekklesia. Crafted
+                            for church teams across Africa.
                         </p>
                         <p className="inline-flex items-center gap-2">
                             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />

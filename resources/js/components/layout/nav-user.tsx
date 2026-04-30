@@ -9,7 +9,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-    SidebarMenu, sidebarMenuButtonVariants,
+    SidebarMenu,
+    sidebarMenuButtonVariants,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
@@ -31,20 +32,27 @@ export function NavUser() {
             <SidebarMenuItem>
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        className={cn(sidebarMenuButtonVariants({ variant:'default', size:'lg' }), "group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent")}
+                        render={
+                            <SidebarMenuButton
+                                size="lg"
+                                className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
+                                data-test="sidebar-menu-button"
+                            />
+                        }
+                        className={cn(
+                            sidebarMenuButtonVariants({
+                                variant: 'default',
+                                size: 'lg',
+                            }),
+                            'group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent',
+                        )}
                         data-test="sidebar-menu-button"
                     >
-                        <SidebarMenuButton
-                            size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
-                            data-test="sidebar-menu-button"
-                        >
-                            <UserInfo user={auth.user} />
-                            <HugeiconsIcon
-                                icon={UnfoldMoreIcon}
-                                className="ml-auto size-4"
-                            />
-                        </SidebarMenuButton>
+                        <UserInfo user={auth.user} />
+                        <HugeiconsIcon
+                            icon={UnfoldMoreIcon}
+                            className="ml-auto size-4"
+                        />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"

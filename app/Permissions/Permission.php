@@ -17,6 +17,12 @@ namespace App\Permissions;
  */
 enum Permission: string
 {
+    // Families / households
+    case FAMILIES_VIEW = 'families.view';
+    case FAMILIES_CREATE = 'families.create';
+    case FAMILIES_UPDATE = 'families.update';
+    case FAMILIES_ARCHIVE = 'families.archive';
+
     // Members
     case MEMBERS_VIEW = 'members.view';
     case MEMBERS_CREATE = 'members.create';

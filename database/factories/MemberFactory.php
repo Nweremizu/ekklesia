@@ -33,7 +33,7 @@ class MemberFactory extends Factory
             'added_by' => null,
 
             // Member number (can be overridden later)
-            'member_number' => 'MBR-' . $this->faker->unique()->numberBetween(1000, 9999),
+            'member_number' => 'MBR-'.$this->faker->unique()->numberBetween(1000, 9999),
 
             // Identity
             'first_name' => $this->faker->firstName(),

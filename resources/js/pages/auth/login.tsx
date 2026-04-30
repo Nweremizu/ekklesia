@@ -1,9 +1,9 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
+import { Head, Link, useForm } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
 
-import { show as forgotPassword } from "@/actions/App/Http/Controllers/Auth/ForgotPasswordController";
-import { store } from "@/actions/App/Http/Controllers/Auth/LoginController";
-import { Button } from "@/components/ui/button";
+import { show as forgotPassword } from '@/actions/App/Http/Controllers/Auth/ForgotPasswordController';
+import { store } from '@/actions/App/Http/Controllers/Auth/LoginController';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Field,
@@ -11,11 +11,11 @@ import {
     FieldError,
     FieldGroup,
     FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
-import AuthLayout from "@/layouts/auth-layout";
-import { register } from "@/routes";
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
+import AuthLayout from '@/layouts/auth-layout';
+import { register } from '@/routes';
 
 type LoginFormData = {
     email: string;
@@ -26,8 +26,8 @@ type LoginFormData = {
 export default function Login() {
     const { data, setData, post, processing, errors, reset } =
         useForm<LoginFormData>({
-            email: "",
-            password: "",
+            email: '',
+            password: '',
             remember: false,
         });
 
@@ -36,7 +36,7 @@ export default function Login() {
 
         post(store.url(), {
             onFinish: () => {
-                reset("password");
+                reset('password');
             },
         });
     };
@@ -56,7 +56,7 @@ export default function Login() {
                                 autoComplete="email"
                                 value={data.email}
                                 onChange={(event) =>
-                                    setData("email", event.target.value)
+                                    setData('email', event.target.value)
                                 }
                                 placeholder="you@yourchurch.org"
                                 disabled={processing}
@@ -75,7 +75,7 @@ export default function Login() {
                                 autoComplete="current-password"
                                 value={data.password}
                                 onChange={(event) =>
-                                    setData("password", event.target.value)
+                                    setData('password', event.target.value)
                                 }
                                 disabled={processing}
                                 aria-invalid={!!errors.password}
@@ -95,7 +95,7 @@ export default function Login() {
                     <Checkbox
                         checked={data.remember}
                         onCheckedChange={(checked) =>
-                            setData("remember", checked)
+                            setData('remember', checked)
                         }
                         // onChange={(event) =>
                         //     setData("remember", event.currentTarget.checked)
@@ -116,11 +116,11 @@ export default function Login() {
                 </p>
 
                 <Button type="submit" className="w-full" disabled={processing}>
-                    {processing ? "Signing in..." : "Sign in"}
+                    {processing ? 'Signing in...' : 'Sign in'}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground">
-                    Need an account?{" "}
+                    Need an account?{' '}
                     <Link
                         href={register()}
                         className="font-medium text-primary"

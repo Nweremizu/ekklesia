@@ -20,9 +20,9 @@ use App\Models\Role;
  */
 final class DefaultRoles
 {
-    public const ADMIN = 'Admin';
+    public const string ADMIN = 'Admin';
 
-    public const STAFF = 'Staff';
+    public const string STAFF = 'Staff';
 
     /**
      * Seed both default roles for a newly-created church.
@@ -68,6 +68,12 @@ final class DefaultRoles
         return array_map(
             static fn (Permission $p): string => $p->value,
             [
+                // Families
+                Permission::FAMILIES_VIEW,
+                Permission::FAMILIES_CREATE,
+                Permission::FAMILIES_UPDATE,
+                Permission::FAMILIES_ARCHIVE,
+
                 // Members — full CRUD but no export (often PII-sensitive)
                 Permission::MEMBERS_VIEW,
                 Permission::MEMBERS_CREATE,

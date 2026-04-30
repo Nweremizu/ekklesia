@@ -28,16 +28,15 @@ export function NavFooter({
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 className="text-neutral-600 hover:text-neutral-800 dark:text-neutral-300 dark:hover:text-neutral-100"
+                                render={<Link href={item.href} />}
                             >
-                                <Link
-                                    href={item.href}
-                                    className={'flex items-center gap-2 w-full'}
-                                >
-                                    {item.icon && (
-                                        <HugeiconsIcon icon={item.icon} className="size-5" />
-                                    )}
-                                    <span>{item.title}</span>
-                                </Link>
+                                {item.icon && (
+                                    <HugeiconsIcon
+                                        icon={item.icon}
+                                        className="size-5"
+                                    />
+                                )}
+                                <span>{item.title}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ))}

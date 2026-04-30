@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
-
 /**
  * @extends Factory<Attendance>
  */

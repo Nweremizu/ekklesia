@@ -48,7 +48,7 @@ export function GroupsTableView({
           : false;
 
     return (
-        <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-foreground/5 ring-inset">
+        <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/5 ring-inset">
             <Table>
                 <TableHeader>
                     <TableRow className="hover:bg-transparent">

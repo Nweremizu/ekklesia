@@ -22,7 +22,8 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
-    const { appearance, resolvedAppearance, updateAppearance } = useAppearance();
+    const { appearance, resolvedAppearance, updateAppearance } =
+        useAppearance();
 
     const handleThemeChange = (value: string) => {
         updateAppearance(value as Appearance);
@@ -47,15 +48,26 @@ export function UserMenuContent({ user }: Props) {
                 <DropdownMenuLabel className="flex items-center gap-2 px-1.5 py-1 text-xs">
                     <HugeiconsIcon icon={Settings} className="size-3.5" />
                     Theme
-                    <span className="ml-auto capitalize text-[10px] text-muted-foreground">
-                        {appearance === 'system' ? `System (${resolvedAppearance})` : appearance}
+                    <span className="ml-auto text-[10px] text-muted-foreground capitalize">
+                        {appearance === 'system'
+                            ? `System (${resolvedAppearance})`
+                            : appearance}
                     </span>
                 </DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={appearance} onValueChange={handleThemeChange}>
-                    <DropdownMenuRadioItem value="system" data-test="theme-system">
+                <DropdownMenuRadioGroup
+                    value={appearance}
+                    onValueChange={handleThemeChange}
+                >
+                    <DropdownMenuRadioItem
+                        value="system"
+                        data-test="theme-system"
+                    >
                         System
                     </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="light" data-test="theme-light">
+                    <DropdownMenuRadioItem
+                        value="light"
+                        data-test="theme-light"
+                    >
                         Light
                     </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem value="dark" data-test="theme-dark">
@@ -65,7 +77,7 @@ export function UserMenuContent({ user }: Props) {
             </DropdownMenuGroup>
             <DropdownMenuItem>
                 <Link
-                    className="flex items-center gap-2 w-full cursor-pointer"
+                    className="flex w-full cursor-pointer items-center gap-2"
                     href={logout()}
                     as="button"
                     onClick={handleLogout}

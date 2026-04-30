@@ -1,7 +1,7 @@
 export type CustomMemberField = {
     key: string;
     label: string;
-    type: "text" | "number" | "date" | "select" | "boolean";
+    type: 'text' | 'number' | 'date' | 'select' | 'boolean';
     required: boolean;
     options?: string[];
 };
@@ -34,7 +34,7 @@ export type ChurchSetting = {
     social_x: string | null;
 
     date_format: string;
-    time_format: "12h" | "24h";
+    time_format: '12h' | '24h';
     first_day_of_week: number;
     locale: string;
 
@@ -42,7 +42,7 @@ export type ChurchSetting = {
     default_service_time: string | null;
     service_templates: ServiceTemplate[] | null;
     auto_create_recurring_services: boolean;
-    attendance_capture_mode: "self_checkin" | "qr" | "roster";
+    attendance_capture_mode: 'self_checkin' | 'qr' | 'roster';
     default_no_show_status: string | null;
     checkin_window_before_minutes: number;
     checkin_window_after_minutes: number;
@@ -57,14 +57,14 @@ export type ChurchSetting = {
     family_auto_link: boolean;
     minor_age_cutoff: number;
     photo_on_file_required: boolean;
-    duplicate_merge_strategy: "strict_email" | "fuzzy_name_dob";
+    duplicate_merge_strategy: 'strict_email' | 'fuzzy_name_dob';
 
     default_group_type: string;
     group_directory_public: boolean;
     group_join_approval_required: boolean;
     group_max_members: number | null;
     group_leader_required: boolean;
-    group_default_meeting_frequency: "weekly" | "biweekly" | "monthly" | "none";
+    group_default_meeting_frequency: 'weekly' | 'biweekly' | 'monthly' | 'none';
 
     invitation_expiry_days: number;
     default_invite_role_id: string | null;
@@ -77,7 +77,7 @@ export type ChurchSetting = {
     smtp_port: number | null;
     smtp_username: string | null;
     smtp_password_set?: boolean;
-    smtp_encryption: "tls" | "ssl" | "none" | null;
+    smtp_encryption: 'tls' | 'ssl' | 'none' | null;
     sender_domain_verified: boolean;
     sms_sender_id: string | null;
     sms_monthly_cap: number | null;
@@ -121,54 +121,54 @@ export type ChurchSettingChurchFields = {
 
 export type LocalizationSettingsData = Pick<
     ChurchSettingChurchFields,
-    | "country"
-    | "state"
-    | "city"
-    | "address"
-    | "postal_code"
-    | "latitude"
-    | "longitude"
-    | "timezone"
-    | "currency"
+    | 'country'
+    | 'state'
+    | 'city'
+    | 'address'
+    | 'postal_code'
+    | 'latitude'
+    | 'longitude'
+    | 'timezone'
+    | 'currency'
 > &
     Pick<
         ChurchSetting,
-        "date_format" | "time_format" | "first_day_of_week" | "locale"
+        'date_format' | 'time_format' | 'first_day_of_week' | 'locale'
     >;
 
 export type ServiceSettingsData = Pick<
     ChurchSetting,
-    | "default_service_days"
-    | "default_service_time"
-    | "service_templates"
-    | "auto_create_recurring_services"
-    | "attendance_capture_mode"
-    | "default_no_show_status"
-    | "checkin_window_before_minutes"
-    | "checkin_window_after_minutes"
-    | "late_threshold_minutes"
-    | "require_guest_capture"
+    | 'default_service_days'
+    | 'default_service_time'
+    | 'service_templates'
+    | 'auto_create_recurring_services'
+    | 'attendance_capture_mode'
+    | 'default_no_show_status'
+    | 'checkin_window_before_minutes'
+    | 'checkin_window_after_minutes'
+    | 'late_threshold_minutes'
+    | 'require_guest_capture'
 >;
 
 export type MembershipSettingsData = Pick<
     ChurchSetting,
-    | "default_membership_status"
-    | "default_membership_type"
-    | "required_member_fields"
-    | "custom_member_fields"
-    | "gdpr_consent_text"
-    | "family_auto_link"
-    | "minor_age_cutoff"
-    | "photo_on_file_required"
-    | "duplicate_merge_strategy"
+    | 'default_membership_status'
+    | 'default_membership_type'
+    | 'required_member_fields'
+    | 'custom_member_fields'
+    | 'gdpr_consent_text'
+    | 'family_auto_link'
+    | 'minor_age_cutoff'
+    | 'photo_on_file_required'
+    | 'duplicate_merge_strategy'
 >;
 
 export type GroupSettingsData = Pick<
     ChurchSetting,
-    | "default_group_type"
-    | "group_directory_public"
-    | "group_join_approval_required"
-    | "group_max_members"
-    | "group_leader_required"
-    | "group_default_meeting_frequency"
+    | 'default_group_type'
+    | 'group_directory_public'
+    | 'group_join_approval_required'
+    | 'group_max_members'
+    | 'group_leader_required'
+    | 'group_default_meeting_frequency'
 >;

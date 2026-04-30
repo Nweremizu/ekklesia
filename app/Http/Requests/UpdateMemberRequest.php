@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
 use App\Enums\MembershipStatus;
@@ -62,7 +64,7 @@ class UpdateMemberRequest extends FormRequest
                 $familyRule,
                 'uuid',
                 Rule::exists('families', 'id')->where(
-                    fn($query) => $query->where('church_id', $this->user()?->church_id),
+                    fn ($query) => $query->where('church_id', $this->user()?->church_id),
                 ),
             ],
         ];
@@ -79,7 +81,7 @@ class UpdateMemberRequest extends FormRequest
             return [];
         }
 
-        return array_values(array_filter($requiredFields, static fn($field): bool => is_string($field)));
+        return array_values(array_filter($requiredFields, is_string(...)));
     }
 
     private function isFieldRequired(string $field, array $requiredFields): bool

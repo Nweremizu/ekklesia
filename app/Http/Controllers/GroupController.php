@@ -13,11 +13,13 @@ use App\Models\Group;
 use App\Models\Member;
 use App\Permissions\Permission;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -91,13 +93,7 @@ class GroupController extends Controller
                 'is_active' => $request->boolean('is_active', true),
             ]);
 
-            if ($group->leader_id) {
-                $group->members()->attach($group->leader_id, [
-                    'id' => (string) Str::uuid(),
-                    'role' => 'leader',
-                    'joined_at' => now()->toDateString(),
-                ]);
-            }
+            $this->syncLeaderMembership($group);
 
             return $group;
         });
@@ -201,31 +197,15 @@ class GroupController extends Controller
         Gate::authorize('update', $group);
 
         DB::transaction(function () use ($request, $group) {
+            $previousLeaderId = $group->leader_id;
+
             $group->update([
                 ...$request->validated(),
                 'is_active' => $request->boolean('is_active', $group->is_active),
             ]);
 
-            if ($group->leader_id) {
-                $existing = $group->allMembers()->where('member_id', $group->leader_id)->first();
-
-                if (! $existing) {
-                    $group->members()->attach($group->leader_id, [
-                        'id' => (string) Str::uuid(),
-                        'role' => 'leader',
-                        'joined_at' => now()->toDateString(),
-                    ]);
-                } elseif ($existing->pivot->left_at !== null) {
-                    $group->allMembers()->updateExistingPivot($group->leader_id, [
-                        'role' => 'leader',
-                        'left_at' => null,
-                        'joined_at' => now()->toDateString(),
-                    ]);
-                } else {
-                    $group->members()->updateExistingPivot($group->leader_id, [
-                        'role' => 'leader',
-                    ]);
-                }
+            if ($previousLeaderId !== $group->leader_id || $group->leader_id !== null) {
+                $this->syncLeaderMembership($group);
             }
         });
 
@@ -265,7 +245,7 @@ class GroupController extends Controller
             'member_ids.*' => [
                 'uuid',
                 'distinct',
-                function (string $attribute, mixed $value, \Closure $fail) use ($churchId): void {
+                function (string $attribute, mixed $value, Closure $fail) use ($churchId): void {
                     $exists = Member::query()
                         ->active()
                         ->where('id', $value)
@@ -277,12 +257,18 @@ class GroupController extends Controller
                     }
                 },
             ],
-            'role' => ['nullable', 'string', 'max:50'],
+            'role' => ['nullable', 'string', 'max:50', Rule::in($this->memberRoles())],
             'joined_at' => ['nullable', 'date'],
         ]);
 
         $role = $validated['role'] ?? 'member';
         $joinedAt = $validated['joined_at'] ?? now()->toDateString();
+
+        if ($role === 'leader') {
+            throw ValidationException::withMessages([
+                'role' => ['Use the group leader field to assign the leader role.'],
+            ]);
+        }
 
         $maxMembers = $groupSettings['group_max_members'];
 
@@ -353,12 +339,18 @@ class GroupController extends Controller
         Gate::authorize('manageMembers', $group);
 
         $validated = $request->validate([
-            'role' => ['required', 'string', 'max:50'],
+            'role' => ['required', 'string', 'max:50', Rule::in($this->memberRoles())],
         ]);
 
         if ($group->leader_id === $member->id) {
             throw ValidationException::withMessages([
                 'role' => ['The leader role cannot be changed.'],
+            ]);
+        }
+
+        if ($validated['role'] === 'leader') {
+            throw ValidationException::withMessages([
+                'role' => ['Use the group leader field to assign the leader role.'],
             ]);
         }
 
@@ -620,5 +612,60 @@ class GroupController extends Controller
         $type = $deleted > 0 ? 'success' : 'error';
 
         return back(303)->with($type, $message);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function memberRoles(): array
+    {
+        return ['leader', 'co_leader', 'secretary', 'coordinator', 'member'];
+    }
+
+    private function syncLeaderMembership(Group $group): void
+    {
+        $strayLeaderMemberships = DB::table('group_member')
+            ->where('group_id', $group->id)
+            ->whereNull('left_at')
+            ->where('role', 'leader');
+
+        if ($group->leader_id !== null) {
+            $strayLeaderMemberships->where('member_id', '!=', $group->leader_id);
+        }
+
+        $strayLeaderMemberships->update([
+            'role' => 'member',
+            'updated_at' => now(),
+        ]);
+
+        if ($group->leader_id === null) {
+            return;
+        }
+
+        $existing = $group->allMembers()->where('member_id', $group->leader_id)->first();
+
+        if (! $existing) {
+            $group->members()->attach($group->leader_id, [
+                'id' => (string) Str::uuid(),
+                'role' => 'leader',
+                'joined_at' => now()->toDateString(),
+            ]);
+
+            return;
+        }
+
+        if ($existing->pivot->left_at !== null) {
+            $group->allMembers()->updateExistingPivot($group->leader_id, [
+                'role' => 'leader',
+                'left_at' => null,
+                'joined_at' => now()->toDateString(),
+            ]);
+
+            return;
+        }
+
+        $group->members()->updateExistingPivot($group->leader_id, [
+            'role' => 'leader',
+        ]);
     }
 }

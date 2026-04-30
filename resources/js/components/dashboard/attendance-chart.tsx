@@ -101,7 +101,7 @@ export function AttendanceChart({ data, meta, className }: Props) {
             index={3}
             className={cn('flex w-full flex-col! items-start gap-3', className)}
             headerChildren={
-                <header className="flex flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between w-full">
+                <header className="flex w-full flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2">
                         <HugeiconsIcon
                             icon={ChartSpline}

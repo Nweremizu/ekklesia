@@ -7,10 +7,13 @@ import {
     Users,
 } from '@hugeicons/core-free-icons';
 import { Link, usePage } from '@inertiajs/react';
+import { index as familiesIndex } from '@/actions/App/Http/Controllers/FamilyController';
+import { edit as editOrganization } from '@/actions/App/Http/Controllers/Settings/OrganizationSettingsController';
+import { index as teamIndex } from '@/actions/App/Http/Controllers/TeamController';
 import { NavFooter } from '@/components/layout/nav-footer';
 import { NavMain } from '@/components/layout/nav-main';
 import { NavUser } from '@/components/layout/nav-user';
-import  { AppLogo } from '@/components/logo';
+import { AppLogo } from '@/components/logo';
 import {
     Sidebar,
     SidebarContent,
@@ -26,8 +29,13 @@ import type { Auth, NavItem } from '@/types';
 const baseNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href :dashboard(),
+        href: dashboard(),
         icon: Layout02Icon,
+    },
+    {
+        title: 'Families',
+        href: familiesIndex.url(),
+        icon: Users,
     },
     {
         title: 'Members',
@@ -45,9 +53,6 @@ const baseNavItems: NavItem[] = [
         icon: CalendarCheck2,
     },
 ];
-
-
-
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
@@ -70,13 +75,11 @@ export function AppSidebar() {
             ? [
                   {
                       title: 'Team',
-                      // TODO: href: teamIndex.url(),
-                      href: "#",
+                      href: teamIndex.url(),
                       icon: Users,
                   },
               ]
             : []),
-
     ];
 
     const footerNavItems: NavItem[] = [
@@ -84,8 +87,7 @@ export function AppSidebar() {
             ? [
                   {
                       title: 'Settings',
-                      // TODO: href: editOrganization.url(),
-                      href: "#",
+                      href: editOrganization.url(),
                       icon: Settings01Icon,
                   },
               ]
@@ -97,13 +99,14 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" >
-                            <Link href={"#"} prefetch>
-                                <AppLogo
-                                    className="flex items-center gap-2 text-lg font-bold"
-                                    iconClassName="size-9!"
-                                />
-                            </Link>
+                        <SidebarMenuButton
+                            size="lg"
+                            render={<Link href={'#'} prefetch />}
+                        >
+                            <AppLogo
+                                className="flex items-center gap-2 text-lg font-bold"
+                                iconClassName="size-9!"
+                            />
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

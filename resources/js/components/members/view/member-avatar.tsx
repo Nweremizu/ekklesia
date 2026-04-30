@@ -57,10 +57,7 @@ export function MemberAvatar({ member, className, size = 'md' }: Props) {
         setImageFailed(false);
     }, [imageSrc]);
 
-    const initials = useMemo(
-        () => initialsFromMember(member),
-        [member.first_name, member.last_name, member.display_name],
-    );
+    const initials = useMemo(() => initialsFromMember(member), [member]);
 
     const fullName =
         `${member.first_name} ${member.last_name}`.trim() ||

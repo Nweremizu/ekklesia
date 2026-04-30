@@ -6,7 +6,6 @@ import type { CSSProperties, ReactNode } from 'react';
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const EASE_CARD = [0.22, 1, 0.36, 1] as const;
 
-
 // ------------------------  TYPES ---------------------------
 type Segment = { text: string; className?: string };
 type WordsPullUpProps = {
@@ -207,7 +206,6 @@ function CardReveal({
     );
 }
 
-
 export {
     WordsPullUp,
     WordsPullUpMultiStyle,
@@ -215,5 +213,5 @@ export {
     AnimatedLetter,
     FadeInView,
     CardReveal,
-    EASE_OUT
-}
+    EASE_OUT,
+};

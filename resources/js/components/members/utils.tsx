@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
+import type { DateRange } from 'react-day-picker';
 import type {
     MembersFilters,
     ViewMode,
@@ -8,8 +9,6 @@ import type {
     MembershipStatus,
     MembershipType,
 } from '@/types';
-import { DateRange } from 'react-day-picker';
-
 
 export const STATUS_OPTIONS: { value: MembershipStatus; label: string }[] = [
     { value: 'active', label: 'Active' },
@@ -107,8 +106,8 @@ export const FILTER_STORAGE_KEY = 'members:view-mode';
 
 function readStoredView(): ViewMode {
     if (typeof window === 'undefined') {
-return 'table';
-}
+        return 'table';
+    }
 
     const stored = window.localStorage.getItem(FILTER_STORAGE_KEY);
 
@@ -261,5 +260,14 @@ function formatIsoDate(value: string): string {
     });
 }
 
-
-export { useDebouncedInertiaReload, compact, normalizeFilters,readStoredView, hasJoinedFilter, formatJoinedSummary, toDateRange, toIsoDate, formatIsoDate };
+export {
+    useDebouncedInertiaReload,
+    compact,
+    normalizeFilters,
+    readStoredView,
+    hasJoinedFilter,
+    formatJoinedSummary,
+    toDateRange,
+    toIsoDate,
+    formatIsoDate,
+};

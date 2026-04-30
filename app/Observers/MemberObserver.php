@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Enums\MembershipStatus;
@@ -15,7 +17,7 @@ class MemberObserver
     {
         // If status changed from Active to something else
         if ($member->wasChanged('membership_status')
-            && $member->getOriginal('membership_status') === MembershipStatus::Active
+            && $member->getRawOriginal('membership_status') === MembershipStatus::Active->value
             && $member->membership_status !== MembershipStatus::Active) {
 
             $this->cleanupGroupMemberships($member);

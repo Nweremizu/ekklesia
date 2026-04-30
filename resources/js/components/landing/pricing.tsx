@@ -27,7 +27,7 @@ export default function Pricing() {
                     {/* Starter */}
                     <CardReveal
                         delay={0}
-                        className="rounded-2xl bg-[#181818] p-6 sm:p-8 flex flex-1 flex-col justify-between"
+                        className="flex flex-1 flex-col justify-between rounded-2xl bg-[#181818] p-6 sm:p-8"
                     >
                         <div>
                             <div>
@@ -35,7 +35,7 @@ export default function Pricing() {
                                     Starter
                                 </h3>
                                 <div className="mt-4 flex items-baseline gap-1">
-                                    <span className="text-4xl font-bold font-serif">
+                                    <span className="font-serif text-4xl font-bold">
                                         ₦0
                                     </span>
                                     <span className="text-sm text-gray-500">
@@ -153,7 +153,7 @@ export default function Pricing() {
                                     Cathedral
                                 </h3>
                                 <div className="mt-4 flex items-baseline gap-1">
-                                    <span className="text-4xl font-bold font-serif">
+                                    <span className="font-serif text-4xl font-bold">
                                         Custom
                                     </span>
                                 </div>
@@ -236,9 +236,7 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
 
                     <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
                         <div>
-                            <span
-                                className="inline-block rounded-full bg-[#DEDBC8]/15 px-3 py-1 text-[10px] font-medium text-[#DEDBC8] sm:text-xs"
-                            >
+                            <span className="inline-block rounded-full bg-[#DEDBC8]/15 px-3 py-1 text-[10px] font-medium text-[#DEDBC8] sm:text-xs">
                                 Ready when you are
                             </span>
                             <h2 className="mt-5 text-3xl leading-[1.05] font-medium tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
@@ -257,7 +255,7 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                             <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                                 <Link
                                     href={primaryHref}
-                                    className="group inline-flex items-center gap-2 rounded-full bg-primary py-1 pr-1 pl-5 text-sm font-semibold text-black transition-all hover:gap-3 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:text-base"
+                                    className="group inline-flex items-center gap-2 rounded-full bg-primary py-1 pr-1 pl-5 text-sm font-semibold text-black transition-all hover:gap-3 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none sm:text-base"
                                 >
                                     <span>{primaryLabel}</span>
                                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-primary transition-transform group-hover:scale-110 sm:h-10 sm:w-10">
@@ -269,7 +267,7 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                                 </Link>
                                 <Link
                                     href={contact()}
-                                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium text-[#DEDBC8] transition-colors hover:bg-[#DEDBC8]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEDBC8]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:text-base"
+                                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium text-[#DEDBC8] transition-colors hover:bg-[#DEDBC8]/10 focus-visible:ring-2 focus-visible:ring-[#DEDBC8]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none sm:text-base"
                                     style={{
                                         borderColor: CTA_ACCENT_BORDER,
                                     }}
@@ -279,7 +277,8 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                             </div>
 
                             <p className="mt-4 text-xs text-muted-foreground sm:text-sm">
-                                Used by 200+ churches across Nigeria, Ghana, and Kenya.
+                                Used by 200+ churches across Nigeria, Ghana, and
+                                Kenya.
                             </p>
                         </div>
 

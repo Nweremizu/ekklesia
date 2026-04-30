@@ -24,12 +24,6 @@ type ChurchOnboardingFormData = {
     city: string;
 };
 
-const setupHighlights = [
-    'Quick setup',
-    'Optional contact details',
-    'Invite-free onboarding',
-];
-
 export default function ChurchOnboarding() {
     const { data, setData, post, processing, errors } =
         useForm<ChurchOnboardingFormData>({
@@ -85,7 +79,9 @@ export default function ChurchOnboarding() {
 
                 <FieldGroup className="gap-6">
                     <Field>
-                        <FieldLabel htmlFor="name">Church name (required)</FieldLabel>
+                        <FieldLabel htmlFor="name">
+                            Church name (required)
+                        </FieldLabel>
                         <FieldContent>
                             <Input
                                 id="name"
@@ -102,7 +98,8 @@ export default function ChurchOnboarding() {
                                 required
                             />
                             <FieldDescription>
-                                This name appears on your workspace and member records.
+                                This name appears on your workspace and member
+                                records.
                             </FieldDescription>
                             <FieldError errors={fieldError('name')} />
                         </FieldContent>
@@ -125,7 +122,8 @@ export default function ChurchOnboarding() {
                                 aria-invalid={!!errors.email}
                             />
                             <FieldDescription>
-                                Optional. Used for system notifications and receipts.
+                                Optional. Used for system notifications and
+                                receipts.
                             </FieldDescription>
                             <FieldError errors={fieldError('email')} />
                         </FieldContent>
@@ -149,7 +147,8 @@ export default function ChurchOnboarding() {
                                 aria-invalid={!!errors.phone}
                             />
                             <FieldDescription>
-                                Optional. Include country code for WhatsApp and SMS reminders.
+                                Optional. Include country code for WhatsApp and
+                                SMS reminders.
                             </FieldDescription>
                             <FieldError errors={fieldError('phone')} />
                         </FieldContent>
@@ -161,8 +160,8 @@ export default function ChurchOnboarding() {
                                 Location details
                             </p>
                             <p className="text-xs leading-relaxed text-muted-foreground">
-                                Optional. Helpful for regional reporting, communication, and
-                                support.
+                                Optional. Helpful for regional reporting,
+                                communication, and support.
                             </p>
                         </div>
 
@@ -188,7 +187,9 @@ export default function ChurchOnboarding() {
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             <Field>
-                                <FieldLabel htmlFor="country">Country</FieldLabel>
+                                <FieldLabel htmlFor="country">
+                                    Country
+                                </FieldLabel>
                                 <FieldContent>
                                     <Input
                                         id="country"
@@ -197,18 +198,25 @@ export default function ChurchOnboarding() {
                                         maxLength={100}
                                         value={data.country}
                                         onChange={(event) =>
-                                            setData('country', event.target.value)
+                                            setData(
+                                                'country',
+                                                event.target.value,
+                                            )
                                         }
                                         placeholder="Nigeria"
                                         disabled={processing}
                                         aria-invalid={!!errors.country}
                                     />
-                                    <FieldError errors={fieldError('country')} />
+                                    <FieldError
+                                        errors={fieldError('country')}
+                                    />
                                 </FieldContent>
                             </Field>
 
                             <Field>
-                                <FieldLabel htmlFor="state">State/Region</FieldLabel>
+                                <FieldLabel htmlFor="state">
+                                    State/Region
+                                </FieldLabel>
                                 <FieldContent>
                                     <Input
                                         id="state"
@@ -256,11 +264,17 @@ export default function ChurchOnboarding() {
                 {/*</p>*/}
 
                 <p className="sr-only" role="status" aria-live="polite">
-                    {processing ? 'Creating church workspace. Please wait.' : ''}
+                    {processing
+                        ? 'Creating church workspace. Please wait.'
+                        : ''}
                 </p>
 
                 <div className="flex flex-col gap-3">
-                    <Button type="submit" className="w-full" disabled={processing}>
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={processing}
+                    >
                         {processing
                             ? 'Creating workspace...'
                             : 'Create church workspace'}

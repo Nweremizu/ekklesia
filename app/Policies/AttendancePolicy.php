@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\Attendance;
@@ -13,16 +15,26 @@ class AttendancePolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->hasPermission(Permission::ATTENDANCE_VIEW)
-            || $user->hasPermission(Permission::ATTENDANCE_RECORD)
-            || $user->hasPermission(Permission::ATTENDANCE_UPDATE);
+        if ($user->hasPermission(Permission::ATTENDANCE_VIEW)) {
+            return true;
+        }
+        if ($user->hasPermission(Permission::ATTENDANCE_RECORD)) {
+            return true;
+        }
+
+        return $user->hasPermission(Permission::ATTENDANCE_UPDATE);
     }
 
     public function view(User $user, Attendance $attendance): bool
     {
-        return $user->hasPermission(Permission::ATTENDANCE_VIEW)
-            || $user->hasPermission(Permission::ATTENDANCE_RECORD)
-            || $user->hasPermission(Permission::ATTENDANCE_UPDATE);
+        if ($user->hasPermission(Permission::ATTENDANCE_VIEW)) {
+            return true;
+        }
+        if ($user->hasPermission(Permission::ATTENDANCE_RECORD)) {
+            return true;
+        }
+
+        return $user->hasPermission(Permission::ATTENDANCE_UPDATE);
     }
 
     public function create(User $user): bool

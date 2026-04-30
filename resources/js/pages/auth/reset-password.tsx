@@ -1,20 +1,19 @@
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
 
-import { store } from "@/actions/App/Http/Controllers/Auth/NewPasswordController";
-import { Button } from "@/components/ui/button";
+import { store } from '@/actions/App/Http/Controllers/Auth/NewPasswordController';
+import { Button } from '@/components/ui/button';
 import {
     Field,
     FieldContent,
     FieldError,
     FieldGroup,
     FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
-import AuthLayout from "@/layouts/auth-layout";
-// @ts-ignore
-import { login } from "@/routes";
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
+import AuthLayout from '@/layouts/auth-layout';
+import { login } from '@/routes';
 
 type ResetPasswordProps = {
     token: string;
@@ -35,15 +34,15 @@ export default function ResetPassword() {
         useForm<ResetPasswordFormData>({
             token,
             email,
-            password: "",
-            password_confirmation: "",
+            password: '',
+            password_confirmation: '',
         });
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         post(store.url(), {
-            onFinish: () => reset("password", "password_confirmation"),
+            onFinish: () => reset('password', 'password_confirmation'),
         });
     };
 
@@ -62,7 +61,7 @@ export default function ResetPassword() {
                                 autoComplete="email"
                                 value={data.email}
                                 onChange={(event) =>
-                                    setData("email", event.target.value)
+                                    setData('email', event.target.value)
                                 }
                                 placeholder="you@yourchurch.org"
                                 disabled={processing}
@@ -81,7 +80,7 @@ export default function ResetPassword() {
                                 autoComplete="new-password"
                                 value={data.password}
                                 onChange={(event) =>
-                                    setData("password", event.target.value)
+                                    setData('password', event.target.value)
                                 }
                                 disabled={processing}
                                 aria-invalid={!!errors.password}
@@ -104,7 +103,7 @@ export default function ResetPassword() {
                                 value={data.password_confirmation}
                                 onChange={(event) =>
                                     setData(
-                                        "password_confirmation",
+                                        'password_confirmation',
                                         event.target.value,
                                     )
                                 }
@@ -122,11 +121,11 @@ export default function ResetPassword() {
                 </FieldGroup>
 
                 <Button type="submit" className="w-full" disabled={processing}>
-                    {processing ? "Resetting password..." : "Reset password"}
+                    {processing ? 'Resetting password...' : 'Reset password'}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground">
-                    Back to{" "}
+                    Back to{' '}
                     <Link href={login()} className="font-medium text-primary">
                         sign in
                     </Link>

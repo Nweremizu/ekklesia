@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\UserStatus;
@@ -16,7 +18,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -49,6 +50,10 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
         Auth::login($user);
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->sendEmailVerificationNotification();
+        }
 
         return redirect()->route('onboarding.post-registration');
     }
@@ -100,7 +105,7 @@ class RegisteredUserController extends Controller
         }
 
         // Prevent token reuse with a different email than the one invited.
-        if (strtolower($invitation->email) !== strtolower($request->string('email')->toString())) {
+        if (strtolower((string) $invitation->email) !== strtolower($request->string('email')->toString())) {
             throw ValidationException::withMessages([
                 'invitation_token' => 'This invitation link does not match the provided email address.',
             ]);

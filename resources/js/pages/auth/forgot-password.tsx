@@ -1,22 +1,23 @@
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
 
-import { send } from "@/actions/App/Http/Controllers/Auth/ForgotPasswordController";
-import { Button } from "@/components/ui/button";
+import { send } from '@/actions/App/Http/Controllers/Auth/ForgotPasswordController';
+import { Button } from '@/components/ui/button';
 import {
     Field,
     FieldContent,
     FieldError,
     FieldGroup,
     FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import AuthLayout from "@/layouts/auth-layout";
-// @ts-ignore
-import { login } from "@/routes";
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import AuthLayout from '@/layouts/auth-layout';
+import { login } from '@/routes';
 
 type ForgotPasswordProps = {
-    status?: string;
+    flash?: {
+        status?: string | null;
+    };
 };
 
 type ForgotPasswordFormData = {
@@ -24,11 +25,12 @@ type ForgotPasswordFormData = {
 };
 
 export default function ForgotPassword() {
-    const { status } = usePage<ForgotPasswordProps>().props;
+    const { flash } = usePage<ForgotPasswordProps>().props;
+    const status = flash?.status ?? null;
 
     const { data, setData, post, processing, errors } =
         useForm<ForgotPasswordFormData>({
-            email: "",
+            email: '',
         });
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -42,7 +44,7 @@ export default function ForgotPassword() {
             <Head title="Forgot password" />
 
             <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
-                <p className="text-sm text-muted-foreground text-pretty">
+                <p className="text-sm text-pretty text-muted-foreground">
                     Enter your email address and we will send you a password
                     reset link.
                 </p>
@@ -63,7 +65,7 @@ export default function ForgotPassword() {
                                 autoComplete="email"
                                 value={data.email}
                                 onChange={(event) =>
-                                    setData("email", event.target.value)
+                                    setData('email', event.target.value)
                                 }
                                 placeholder="you@yourchurch.org"
                                 disabled={processing}
@@ -77,12 +79,12 @@ export default function ForgotPassword() {
 
                 <Button type="submit" className="w-full" disabled={processing}>
                     {processing
-                        ? "Sending link..."
-                        : "Email password reset link"}
+                        ? 'Sending link...'
+                        : 'Email password reset link'}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground">
-                    Remembered your password?{" "}
+                    Remembered your password?{' '}
                     <Link href={login()} className="font-medium text-primary">
                         Sign in
                     </Link>

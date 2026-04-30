@@ -1,13 +1,19 @@
-import { Head, router } from '@inertiajs/react'
+import { Head, router } from '@inertiajs/react';
 import React, { useMemo, useState } from 'react';
 import { FadeInView } from '@/components/Animations/words-pullup';
 import { ActivityPulse } from '@/components/dashboard/activity-pulse';
 import { AtRiskTable } from '@/components/dashboard/at-risk-table';
 import { AttendanceChart } from '@/components/dashboard/attendance-chart';
-import { GreetingHeader  } from '@/components/dashboard/greeting-header';
-import type {RangeKey} from '@/components/dashboard/greeting-header';
+import { GreetingHeader } from '@/components/dashboard/greeting-header';
+import type { RangeKey } from '@/components/dashboard/greeting-header';
 import { MetricCards } from '@/components/dashboard/metric-cards';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
 import type {
@@ -53,16 +59,56 @@ const MOCK_MEMBERSHIP_TYPES = [
     'regular_attendee',
 ];
 const MOCK_HEAVY_NAMES = [
-    'Ava Johnson', 'Noah Williams', 'Mia Brown', 'Liam Davis', 'Emma Wilson',
-    'Elijah Miller', 'Sophia Moore', 'James Taylor', 'Isabella Anderson', 'Benjamin Thomas',
-    'Amelia Jackson', 'Lucas White', 'Harper Harris', 'Mason Martin', 'Evelyn Thompson',
-    'Logan Garcia', 'Abigail Martinez', 'Ethan Robinson', 'Ella Clark', 'Jacob Rodriguez',
-    'Aria Lewis', 'Michael Lee', 'Charlotte Walker', 'Daniel Hall', 'Scarlett Allen',
-    'Henry Young', 'Grace King', 'Samuel Wright', 'Luna Scott', 'Owen Green',
-    'Chloe Adams', 'David Baker', 'Zoe Nelson', 'Joseph Carter', 'Nora Mitchell',
-    'Andrew Perez', 'Layla Roberts', 'Joshua Turner', 'Hannah Phillips', 'Nathan Campbell',
-    'Aaliyah Parker', 'Christopher Evans', 'Leah Edwards', 'Matthew Collins', 'Naomi Stewart',
-    'John Sanchez', 'Audrey Morris', 'Ryan Rogers', 'Maya Reed', 'Gabriel Cook',
+    'Ava Johnson',
+    'Noah Williams',
+    'Mia Brown',
+    'Liam Davis',
+    'Emma Wilson',
+    'Elijah Miller',
+    'Sophia Moore',
+    'James Taylor',
+    'Isabella Anderson',
+    'Benjamin Thomas',
+    'Amelia Jackson',
+    'Lucas White',
+    'Harper Harris',
+    'Mason Martin',
+    'Evelyn Thompson',
+    'Logan Garcia',
+    'Abigail Martinez',
+    'Ethan Robinson',
+    'Ella Clark',
+    'Jacob Rodriguez',
+    'Aria Lewis',
+    'Michael Lee',
+    'Charlotte Walker',
+    'Daniel Hall',
+    'Scarlett Allen',
+    'Henry Young',
+    'Grace King',
+    'Samuel Wright',
+    'Luna Scott',
+    'Owen Green',
+    'Chloe Adams',
+    'David Baker',
+    'Zoe Nelson',
+    'Joseph Carter',
+    'Nora Mitchell',
+    'Andrew Perez',
+    'Layla Roberts',
+    'Joshua Turner',
+    'Hannah Phillips',
+    'Nathan Campbell',
+    'Aaliyah Parker',
+    'Christopher Evans',
+    'Leah Edwards',
+    'Matthew Collins',
+    'Naomi Stewart',
+    'John Sanchez',
+    'Audrey Morris',
+    'Ryan Rogers',
+    'Maya Reed',
+    'Gabriel Cook',
 ];
 
 function pad2(value: number): string {
@@ -90,7 +136,8 @@ function buildHeavyJoiners(count: number): RecentJoiner[] {
         name: MOCK_HEAVY_NAMES[i % MOCK_HEAVY_NAMES.length],
         photo: '',
         joined_at: toIsoDate(addDays(MOCK_TODAY, -(i * 2 + 1))),
-        membership_type: MOCK_MEMBERSHIP_TYPES[i % MOCK_MEMBERSHIP_TYPES.length],
+        membership_type:
+            MOCK_MEMBERSHIP_TYPES[i % MOCK_MEMBERSHIP_TYPES.length],
     }));
 }
 
@@ -117,7 +164,10 @@ function buildHeavyBirthdays(count: number): BirthdayMember[] {
 function buildHeavyAtRiskSummary(count: number): AtRiskSummary {
     const members: AtRiskMember[] = Array.from({ length: count }, (_, i) => {
         const weeksMissed = 1 + (i % 8);
-        const lastSeen = i % 7 === 0 ? null : toIsoDate(addDays(MOCK_TODAY, -(weeksMissed * 7 + (i % 4))));
+        const lastSeen =
+            i % 7 === 0
+                ? null
+                : toIsoDate(addDays(MOCK_TODAY, -(weeksMissed * 7 + (i % 4))));
 
         return {
             id: `hr-${i + 1}`,
@@ -149,7 +199,11 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             by_status: { active: 914, visitor: 63, inactive: 403 },
         },
         lastService: {
-            service: { id: 'mock-up', name: 'Sunday Celebration', date: '2026-04-20' },
+            service: {
+                id: 'mock-up',
+                name: 'Sunday Celebration',
+                date: '2026-04-20',
+            },
             present: 728,
             late: 22,
             absent: 164,
@@ -158,42 +212,200 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             rate: 80,
         },
         overviewTrend: [
-            { period_start: '2026-03-03', label: 'W1', services_count: 2, avg_present: 642, avg_rate: 74 },
-            { period_start: '2026-03-10', label: 'W2', services_count: 2, avg_present: 668, avg_rate: 76 },
-            { period_start: '2026-03-17', label: 'W3', services_count: 2, avg_present: 701, avg_rate: 78 },
-            { period_start: '2026-03-24', label: 'W4', services_count: 2, avg_present: 689, avg_rate: 76 },
-            { period_start: '2026-03-31', label: 'W5', services_count: 2, avg_present: 716, avg_rate: 79 },
-            { period_start: '2026-04-07', label: 'W6', services_count: 2, avg_present: 739, avg_rate: 81 },
-            { period_start: '2026-04-14', label: 'W7', services_count: 2, avg_present: 728, avg_rate: 80 },
+            {
+                period_start: '2026-03-03',
+                label: 'W1',
+                services_count: 2,
+                avg_present: 642,
+                avg_rate: 74,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W2',
+                services_count: 2,
+                avg_present: 668,
+                avg_rate: 76,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W3',
+                services_count: 2,
+                avg_present: 701,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W4',
+                services_count: 2,
+                avg_present: 689,
+                avg_rate: 76,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W5',
+                services_count: 2,
+                avg_present: 716,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W6',
+                services_count: 2,
+                avg_present: 739,
+                avg_rate: 81,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W7',
+                services_count: 2,
+                avg_present: 728,
+                avg_rate: 80,
+            },
         ],
         attendanceMeta: MOCK_ATTENDANCE_META,
         attendanceTrend: [
-            { period_start: '2026-02-24', label: 'W1', services_count: 3, avg_present: 520, avg_rate: 61 },
-            { period_start: '2026-03-03', label: 'W2', services_count: 3, avg_present: 608, avg_rate: 71 },
-            { period_start: '2026-03-10', label: 'W3', services_count: 4, avg_present: 742, avg_rate: 83 },
-            { period_start: '2026-03-17', label: 'W4', services_count: 4, avg_present: 690, avg_rate: 77 },
-            { period_start: '2026-03-24', label: 'W5', services_count: 4, avg_present: 781, avg_rate: 87 },
-            { period_start: '2026-03-31', label: 'W6', services_count: 5, avg_present: 835, avg_rate: 91 },
-            { period_start: '2026-04-07', label: 'W7', services_count: 4, avg_present: 794, avg_rate: 88 },
-            { period_start: '2026-04-14', label: 'W8', services_count: 5, avg_present: 862, avg_rate: 94 },
-            { period_start: '2026-04-21', label: 'W9', services_count: 5, avg_present: 848, avg_rate: 92 },
-            { period_start: '2026-04-28', label: 'W10', services_count: 6, avg_present: 904, avg_rate: 96 },
-            { period_start: '2026-05-05', label: 'W11', services_count: 6, avg_present: 878, avg_rate: 93 },
-            { period_start: '2026-05-12', label: 'W12', services_count: 6, avg_present: 931, avg_rate: 98 },
+            {
+                period_start: '2026-02-24',
+                label: 'W1',
+                services_count: 3,
+                avg_present: 520,
+                avg_rate: 61,
+            },
+            {
+                period_start: '2026-03-03',
+                label: 'W2',
+                services_count: 3,
+                avg_present: 608,
+                avg_rate: 71,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W3',
+                services_count: 4,
+                avg_present: 742,
+                avg_rate: 83,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W4',
+                services_count: 4,
+                avg_present: 690,
+                avg_rate: 77,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W5',
+                services_count: 4,
+                avg_present: 781,
+                avg_rate: 87,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W6',
+                services_count: 5,
+                avg_present: 835,
+                avg_rate: 91,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W7',
+                services_count: 4,
+                avg_present: 794,
+                avg_rate: 88,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W8',
+                services_count: 5,
+                avg_present: 862,
+                avg_rate: 94,
+            },
+            {
+                period_start: '2026-04-21',
+                label: 'W9',
+                services_count: 5,
+                avg_present: 848,
+                avg_rate: 92,
+            },
+            {
+                period_start: '2026-04-28',
+                label: 'W10',
+                services_count: 6,
+                avg_present: 904,
+                avg_rate: 96,
+            },
+            {
+                period_start: '2026-05-05',
+                label: 'W11',
+                services_count: 6,
+                avg_present: 878,
+                avg_rate: 93,
+            },
+            {
+                period_start: '2026-05-12',
+                label: 'W12',
+                services_count: 6,
+                avg_present: 931,
+                avg_rate: 98,
+            },
         ],
         joiners: [
-            { id: 'ju-1', name: 'Mara Fields', photo: '', joined_at: '2026-04-18', membership_type: 'full_member' },
-            { id: 'ju-2', name: 'Daniel Hope', photo: '', joined_at: '2026-04-11', membership_type: 'worker' },
-            { id: 'ju-3', name: 'Anita Cole', photo: '', joined_at: '2026-04-03', membership_type: 'youth_member' },
+            {
+                id: 'ju-1',
+                name: 'Mara Fields',
+                photo: '',
+                joined_at: '2026-04-18',
+                membership_type: 'full_member',
+            },
+            {
+                id: 'ju-2',
+                name: 'Daniel Hope',
+                photo: '',
+                joined_at: '2026-04-11',
+                membership_type: 'worker',
+            },
+            {
+                id: 'ju-3',
+                name: 'Anita Cole',
+                photo: '',
+                joined_at: '2026-04-03',
+                membership_type: 'youth_member',
+            },
         ],
         birthdays: [
-            { id: 'bu-1', name: 'Tessa Gray', photo: '', date_of_birth: '1994-04-25', turns: 32, days_away: 4 },
-            { id: 'bu-2', name: 'Rami Patel', photo: '', date_of_birth: '1988-04-22', turns: 38, days_away: 1 },
+            {
+                id: 'bu-1',
+                name: 'Tessa Gray',
+                photo: '',
+                date_of_birth: '1994-04-25',
+                turns: 32,
+                days_away: 4,
+            },
+            {
+                id: 'bu-2',
+                name: 'Rami Patel',
+                photo: '',
+                date_of_birth: '1988-04-22',
+                turns: 38,
+                days_away: 1,
+            },
         ],
         atRisk: {
             members: [
-                { id: 'au-1', name: 'Emeka N.', photo: '', weeks_missed: 3, last_seen: '2026-03-30' },
-                { id: 'au-2', name: 'Lena R.', photo: '', weeks_missed: 4, last_seen: '2026-03-22' },
+                {
+                    id: 'au-1',
+                    name: 'Emeka N.',
+                    photo: '',
+                    weeks_missed: 3,
+                    last_seen: '2026-03-30',
+                },
+                {
+                    id: 'au-2',
+                    name: 'Lena R.',
+                    photo: '',
+                    weeks_missed: 4,
+                    last_seen: '2026-03-22',
+                },
             ],
             reason: null,
             service_type: null,
@@ -212,7 +424,11 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             by_status: { active: 802, visitor: 40, inactive: 538 },
         },
         lastService: {
-            service: { id: 'mock-down', name: 'Sunday Celebration', date: '2026-04-20' },
+            service: {
+                id: 'mock-down',
+                name: 'Sunday Celebration',
+                date: '2026-04-20',
+            },
             present: 542,
             late: 18,
             absent: 260,
@@ -221,40 +437,185 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             rate: 68,
         },
         overviewTrend: [
-            { period_start: '2026-03-03', label: 'W1', services_count: 2, avg_present: 780, avg_rate: 86 },
-            { period_start: '2026-03-10', label: 'W2', services_count: 2, avg_present: 758, avg_rate: 84 },
-            { period_start: '2026-03-17', label: 'W3', services_count: 2, avg_present: 721, avg_rate: 80 },
-            { period_start: '2026-03-24', label: 'W4', services_count: 2, avg_present: 688, avg_rate: 77 },
-            { period_start: '2026-03-31', label: 'W5', services_count: 2, avg_present: 654, avg_rate: 74 },
-            { period_start: '2026-04-07', label: 'W6', services_count: 2, avg_present: 611, avg_rate: 71 },
-            { period_start: '2026-04-14', label: 'W7', services_count: 2, avg_present: 572, avg_rate: 68 },
+            {
+                period_start: '2026-03-03',
+                label: 'W1',
+                services_count: 2,
+                avg_present: 780,
+                avg_rate: 86,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W2',
+                services_count: 2,
+                avg_present: 758,
+                avg_rate: 84,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W3',
+                services_count: 2,
+                avg_present: 721,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W4',
+                services_count: 2,
+                avg_present: 688,
+                avg_rate: 77,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W5',
+                services_count: 2,
+                avg_present: 654,
+                avg_rate: 74,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W6',
+                services_count: 2,
+                avg_present: 611,
+                avg_rate: 71,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W7',
+                services_count: 2,
+                avg_present: 572,
+                avg_rate: 68,
+            },
         ],
         attendanceMeta: MOCK_ATTENDANCE_META,
         attendanceTrend: [
-            { period_start: '2026-02-24', label: 'W1', services_count: 4, avg_present: 930, avg_rate: 97 },
-            { period_start: '2026-03-03', label: 'W2', services_count: 4, avg_present: 901, avg_rate: 94 },
-            { period_start: '2026-03-10', label: 'W3', services_count: 4, avg_present: 872, avg_rate: 92 },
-            { period_start: '2026-03-17', label: 'W4', services_count: 4, avg_present: 834, avg_rate: 89 },
-            { period_start: '2026-03-24', label: 'W5', services_count: 4, avg_present: 799, avg_rate: 86 },
-            { period_start: '2026-03-31', label: 'W6', services_count: 4, avg_present: 762, avg_rate: 83 },
-            { period_start: '2026-04-07', label: 'W7', services_count: 4, avg_present: 721, avg_rate: 80 },
-            { period_start: '2026-04-14', label: 'W8', services_count: 4, avg_present: 692, avg_rate: 77 },
-            { period_start: '2026-04-21', label: 'W9', services_count: 4, avg_present: 661, avg_rate: 74 },
-            { period_start: '2026-04-28', label: 'W10', services_count: 4, avg_present: 633, avg_rate: 72 },
-            { period_start: '2026-05-05', label: 'W11', services_count: 4, avg_present: 601, avg_rate: 70 },
-            { period_start: '2026-05-12', label: 'W12', services_count: 4, avg_present: 572, avg_rate: 68 },
+            {
+                period_start: '2026-02-24',
+                label: 'W1',
+                services_count: 4,
+                avg_present: 930,
+                avg_rate: 97,
+            },
+            {
+                period_start: '2026-03-03',
+                label: 'W2',
+                services_count: 4,
+                avg_present: 901,
+                avg_rate: 94,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W3',
+                services_count: 4,
+                avg_present: 872,
+                avg_rate: 92,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W4',
+                services_count: 4,
+                avg_present: 834,
+                avg_rate: 89,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W5',
+                services_count: 4,
+                avg_present: 799,
+                avg_rate: 86,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W6',
+                services_count: 4,
+                avg_present: 762,
+                avg_rate: 83,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W7',
+                services_count: 4,
+                avg_present: 721,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W8',
+                services_count: 4,
+                avg_present: 692,
+                avg_rate: 77,
+            },
+            {
+                period_start: '2026-04-21',
+                label: 'W9',
+                services_count: 4,
+                avg_present: 661,
+                avg_rate: 74,
+            },
+            {
+                period_start: '2026-04-28',
+                label: 'W10',
+                services_count: 4,
+                avg_present: 633,
+                avg_rate: 72,
+            },
+            {
+                period_start: '2026-05-05',
+                label: 'W11',
+                services_count: 4,
+                avg_present: 601,
+                avg_rate: 70,
+            },
+            {
+                period_start: '2026-05-12',
+                label: 'W12',
+                services_count: 4,
+                avg_present: 572,
+                avg_rate: 68,
+            },
         ],
         joiners: [
-            { id: 'jd-1', name: 'Noah King', photo: '', joined_at: '2026-04-10', membership_type: 'full_member' },
+            {
+                id: 'jd-1',
+                name: 'Noah King',
+                photo: '',
+                joined_at: '2026-04-10',
+                membership_type: 'full_member',
+            },
         ],
         birthdays: [
-            { id: 'bd-1', name: 'Ruth Allen', photo: '', date_of_birth: '1982-04-26', turns: 44, days_away: 5 },
+            {
+                id: 'bd-1',
+                name: 'Ruth Allen',
+                photo: '',
+                date_of_birth: '1982-04-26',
+                turns: 44,
+                days_away: 5,
+            },
         ],
         atRisk: {
             members: [
-                { id: 'ad-1', name: 'Jason W.', photo: '', weeks_missed: 6, last_seen: '2026-03-02' },
-                { id: 'ad-2', name: 'Mina B.', photo: '', weeks_missed: 5, last_seen: '2026-03-09' },
-                { id: 'ad-3', name: 'Carlo T.', photo: '', weeks_missed: 4, last_seen: '2026-03-16' },
+                {
+                    id: 'ad-1',
+                    name: 'Jason W.',
+                    photo: '',
+                    weeks_missed: 6,
+                    last_seen: '2026-03-02',
+                },
+                {
+                    id: 'ad-2',
+                    name: 'Mina B.',
+                    photo: '',
+                    weeks_missed: 5,
+                    last_seen: '2026-03-09',
+                },
+                {
+                    id: 'ad-3',
+                    name: 'Carlo T.',
+                    photo: '',
+                    weeks_missed: 4,
+                    last_seen: '2026-03-16',
+                },
             ],
             reason: null,
             service_type: null,
@@ -273,7 +634,11 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             by_status: { active: 860, visitor: 50, inactive: 470 },
         },
         lastService: {
-            service: { id: 'mock-flat', name: 'Sunday Celebration', date: '2026-04-20' },
+            service: {
+                id: 'mock-flat',
+                name: 'Sunday Celebration',
+                date: '2026-04-20',
+            },
             present: 688,
             late: 20,
             absent: 172,
@@ -282,40 +647,186 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             rate: 78,
         },
         overviewTrend: [
-            { period_start: '2026-03-03', label: 'W1', services_count: 2, avg_present: 686, avg_rate: 77 },
-            { period_start: '2026-03-10', label: 'W2', services_count: 2, avg_present: 692, avg_rate: 78 },
-            { period_start: '2026-03-17', label: 'W3', services_count: 2, avg_present: 689, avg_rate: 78 },
-            { period_start: '2026-03-24', label: 'W4', services_count: 2, avg_present: 690, avg_rate: 78 },
-            { period_start: '2026-03-31', label: 'W5', services_count: 2, avg_present: 694, avg_rate: 79 },
-            { period_start: '2026-04-07', label: 'W6', services_count: 2, avg_present: 688, avg_rate: 78 },
-            { period_start: '2026-04-14', label: 'W7', services_count: 2, avg_present: 691, avg_rate: 78 },
+            {
+                period_start: '2026-03-03',
+                label: 'W1',
+                services_count: 2,
+                avg_present: 686,
+                avg_rate: 77,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W2',
+                services_count: 2,
+                avg_present: 692,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W3',
+                services_count: 2,
+                avg_present: 689,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W4',
+                services_count: 2,
+                avg_present: 690,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W5',
+                services_count: 2,
+                avg_present: 694,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W6',
+                services_count: 2,
+                avg_present: 688,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W7',
+                services_count: 2,
+                avg_present: 691,
+                avg_rate: 78,
+            },
         ],
         attendanceMeta: MOCK_ATTENDANCE_META,
         attendanceTrend: [
-            { period_start: '2026-02-24', label: 'W1', services_count: 4, avg_present: 700, avg_rate: 80 },
-            { period_start: '2026-03-03', label: 'W2', services_count: 4, avg_present: 694, avg_rate: 79 },
-            { period_start: '2026-03-10', label: 'W3', services_count: 4, avg_present: 702, avg_rate: 80 },
-            { period_start: '2026-03-17', label: 'W4', services_count: 4, avg_present: 698, avg_rate: 79 },
-            { period_start: '2026-03-24', label: 'W5', services_count: 4, avg_present: 703, avg_rate: 80 },
-            { period_start: '2026-03-31', label: 'W6', services_count: 4, avg_present: 695, avg_rate: 79 },
-            { period_start: '2026-04-07', label: 'W7', services_count: 4, avg_present: 701, avg_rate: 80 },
-            { period_start: '2026-04-14', label: 'W8', services_count: 4, avg_present: 697, avg_rate: 79 },
-            { period_start: '2026-04-21', label: 'W9', services_count: 4, avg_present: 704, avg_rate: 80 },
-            { period_start: '2026-04-28', label: 'W10', services_count: 4, avg_present: 696, avg_rate: 79 },
-            { period_start: '2026-05-05', label: 'W11', services_count: 4, avg_present: 700, avg_rate: 80 },
-            { period_start: '2026-05-12', label: 'W12', services_count: 4, avg_present: 699, avg_rate: 79 },
+            {
+                period_start: '2026-02-24',
+                label: 'W1',
+                services_count: 4,
+                avg_present: 700,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-03-03',
+                label: 'W2',
+                services_count: 4,
+                avg_present: 694,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W3',
+                services_count: 4,
+                avg_present: 702,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W4',
+                services_count: 4,
+                avg_present: 698,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W5',
+                services_count: 4,
+                avg_present: 703,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W6',
+                services_count: 4,
+                avg_present: 695,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W7',
+                services_count: 4,
+                avg_present: 701,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W8',
+                services_count: 4,
+                avg_present: 697,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-04-21',
+                label: 'W9',
+                services_count: 4,
+                avg_present: 704,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-04-28',
+                label: 'W10',
+                services_count: 4,
+                avg_present: 696,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-05-05',
+                label: 'W11',
+                services_count: 4,
+                avg_present: 700,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-05-12',
+                label: 'W12',
+                services_count: 4,
+                avg_present: 699,
+                avg_rate: 79,
+            },
         ],
         joiners: [
-            { id: 'jf-1', name: 'Chris Dunn', photo: '', joined_at: '2026-04-15', membership_type: 'full_member' },
-            { id: 'jf-2', name: 'Nora Lee', photo: '', joined_at: '2026-04-08', membership_type: 'associate_member' },
+            {
+                id: 'jf-1',
+                name: 'Chris Dunn',
+                photo: '',
+                joined_at: '2026-04-15',
+                membership_type: 'full_member',
+            },
+            {
+                id: 'jf-2',
+                name: 'Nora Lee',
+                photo: '',
+                joined_at: '2026-04-08',
+                membership_type: 'associate_member',
+            },
         ],
         birthdays: [
-            { id: 'bf-1', name: 'Ifeoma O.', photo: '', date_of_birth: '1999-04-24', turns: 27, days_away: 3 },
-            { id: 'bf-2', name: 'Paul Grant', photo: '', date_of_birth: '1991-04-29', turns: 35, days_away: 8 },
+            {
+                id: 'bf-1',
+                name: 'Ifeoma O.',
+                photo: '',
+                date_of_birth: '1999-04-24',
+                turns: 27,
+                days_away: 3,
+            },
+            {
+                id: 'bf-2',
+                name: 'Paul Grant',
+                photo: '',
+                date_of_birth: '1991-04-29',
+                turns: 35,
+                days_away: 8,
+            },
         ],
         atRisk: {
             members: [
-                { id: 'af-1', name: 'Tobi A.', photo: '', weeks_missed: 2, last_seen: '2026-04-06' },
+                {
+                    id: 'af-1',
+                    name: 'Tobi A.',
+                    photo: '',
+                    weeks_missed: 2,
+                    last_seen: '2026-04-06',
+                },
             ],
             reason: null,
             service_type: null,
@@ -334,7 +845,11 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             by_status: { active: 914, visitor: 63, inactive: 403 },
         },
         lastService: {
-            service: { id: 'mock-spiky', name: 'Sunday Celebration', date: '2026-04-20' },
+            service: {
+                id: 'mock-spiky',
+                name: 'Sunday Celebration',
+                date: '2026-04-20',
+            },
             present: 728,
             late: 22,
             absent: 164,
@@ -343,28 +858,142 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             rate: 80,
         },
         overviewTrend: [
-            { period_start: '2026-03-03', label: 'W1', services_count: 2, avg_present: 610, avg_rate: 71 },
-            { period_start: '2026-03-10', label: 'W2', services_count: 2, avg_present: 760, avg_rate: 84 },
-            { period_start: '2026-03-17', label: 'W3', services_count: 2, avg_present: 640, avg_rate: 74 },
-            { period_start: '2026-03-24', label: 'W4', services_count: 2, avg_present: 810, avg_rate: 88 },
-            { period_start: '2026-03-31', label: 'W5', services_count: 2, avg_present: 690, avg_rate: 77 },
-            { period_start: '2026-04-07', label: 'W6', services_count: 2, avg_present: 845, avg_rate: 91 },
-            { period_start: '2026-04-14', label: 'W7', services_count: 2, avg_present: 728, avg_rate: 80 },
+            {
+                period_start: '2026-03-03',
+                label: 'W1',
+                services_count: 2,
+                avg_present: 610,
+                avg_rate: 71,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W2',
+                services_count: 2,
+                avg_present: 760,
+                avg_rate: 84,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W3',
+                services_count: 2,
+                avg_present: 640,
+                avg_rate: 74,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W4',
+                services_count: 2,
+                avg_present: 810,
+                avg_rate: 88,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W5',
+                services_count: 2,
+                avg_present: 690,
+                avg_rate: 77,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W6',
+                services_count: 2,
+                avg_present: 845,
+                avg_rate: 91,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W7',
+                services_count: 2,
+                avg_present: 728,
+                avg_rate: 80,
+            },
         ],
         attendanceMeta: MOCK_ATTENDANCE_META,
         attendanceTrend: [
-            { period_start: '2026-02-24', label: 'W1', services_count: 3, avg_present: 510, avg_rate: 60 },
-            { period_start: '2026-03-03', label: 'W2', services_count: 3, avg_present: 690, avg_rate: 78 },
-            { period_start: '2026-03-10', label: 'W3', services_count: 4, avg_present: 560, avg_rate: 65 },
-            { period_start: '2026-03-17', label: 'W4', services_count: 4, avg_present: 820, avg_rate: 90 },
-            { period_start: '2026-03-24', label: 'W5', services_count: 4, avg_present: 600, avg_rate: 69 },
-            { period_start: '2026-03-31', label: 'W6', services_count: 5, avg_present: 900, avg_rate: 95 },
-            { period_start: '2026-04-07', label: 'W7', services_count: 4, avg_present: 650, avg_rate: 73 },
-            { period_start: '2026-04-14', label: 'W8', services_count: 5, avg_present: 880, avg_rate: 93 },
-            { period_start: '2026-04-21', label: 'W9', services_count: 5, avg_present: 620, avg_rate: 70 },
-            { period_start: '2026-04-28', label: 'W10', services_count: 6, avg_present: 930, avg_rate: 98 },
-            { period_start: '2026-05-05', label: 'W11', services_count: 6, avg_present: 700, avg_rate: 76 },
-            { period_start: '2026-05-12', label: 'W12', services_count: 6, avg_present: 950, avg_rate: 99 },
+            {
+                period_start: '2026-02-24',
+                label: 'W1',
+                services_count: 3,
+                avg_present: 510,
+                avg_rate: 60,
+            },
+            {
+                period_start: '2026-03-03',
+                label: 'W2',
+                services_count: 3,
+                avg_present: 690,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W3',
+                services_count: 4,
+                avg_present: 560,
+                avg_rate: 65,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W4',
+                services_count: 4,
+                avg_present: 820,
+                avg_rate: 90,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W5',
+                services_count: 4,
+                avg_present: 600,
+                avg_rate: 69,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W6',
+                services_count: 5,
+                avg_present: 900,
+                avg_rate: 95,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W7',
+                services_count: 4,
+                avg_present: 650,
+                avg_rate: 73,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W8',
+                services_count: 5,
+                avg_present: 880,
+                avg_rate: 93,
+            },
+            {
+                period_start: '2026-04-21',
+                label: 'W9',
+                services_count: 5,
+                avg_present: 620,
+                avg_rate: 70,
+            },
+            {
+                period_start: '2026-04-28',
+                label: 'W10',
+                services_count: 6,
+                avg_present: 930,
+                avg_rate: 98,
+            },
+            {
+                period_start: '2026-05-05',
+                label: 'W11',
+                services_count: 6,
+                avg_present: 700,
+                avg_rate: 76,
+            },
+            {
+                period_start: '2026-05-12',
+                label: 'W12',
+                services_count: 6,
+                avg_present: 950,
+                avg_rate: 99,
+            },
         ],
         joiners: buildHeavyJoiners(30),
         birthdays: buildHeavyBirthdays(30),
@@ -395,28 +1024,142 @@ const MOCK_SCENARIOS: Record<MockScenario, MockScenarioData> = {
             rate: 91,
         },
         overviewTrend: [
-            { period_start: '2026-03-03', label: 'W1', services_count: 2, avg_present: 840, avg_rate: 76 },
-            { period_start: '2026-03-10', label: 'W2', services_count: 2, avg_present: 990, avg_rate: 84 },
-            { period_start: '2026-03-17', label: 'W3', services_count: 2, avg_present: 905, avg_rate: 80 },
-            { period_start: '2026-03-24', label: 'W4', services_count: 2, avg_present: 1080, avg_rate: 90 },
-            { period_start: '2026-03-31', label: 'W5', services_count: 2, avg_present: 940, avg_rate: 82 },
-            { period_start: '2026-04-07', label: 'W6', services_count: 2, avg_present: 1118, avg_rate: 92 },
-            { period_start: '2026-04-14', label: 'W7', services_count: 2, avg_present: 1028, avg_rate: 91 },
+            {
+                period_start: '2026-03-03',
+                label: 'W1',
+                services_count: 2,
+                avg_present: 840,
+                avg_rate: 76,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W2',
+                services_count: 2,
+                avg_present: 990,
+                avg_rate: 84,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W3',
+                services_count: 2,
+                avg_present: 905,
+                avg_rate: 80,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W4',
+                services_count: 2,
+                avg_present: 1080,
+                avg_rate: 90,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W5',
+                services_count: 2,
+                avg_present: 940,
+                avg_rate: 82,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W6',
+                services_count: 2,
+                avg_present: 1118,
+                avg_rate: 92,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W7',
+                services_count: 2,
+                avg_present: 1028,
+                avg_rate: 91,
+            },
         ],
         attendanceMeta: MOCK_ATTENDANCE_META,
         attendanceTrend: [
-            { period_start: '2026-02-24', label: 'W1', services_count: 4, avg_present: 720, avg_rate: 66 },
-            { period_start: '2026-03-03', label: 'W2', services_count: 4, avg_present: 920, avg_rate: 78 },
-            { period_start: '2026-03-10', label: 'W3', services_count: 5, avg_present: 810, avg_rate: 73 },
-            { period_start: '2026-03-17', label: 'W4', services_count: 5, avg_present: 1040, avg_rate: 88 },
-            { period_start: '2026-03-24', label: 'W5', services_count: 5, avg_present: 860, avg_rate: 75 },
-            { period_start: '2026-03-31', label: 'W6', services_count: 6, avg_present: 1180, avg_rate: 95 },
-            { period_start: '2026-04-07', label: 'W7', services_count: 5, avg_present: 900, avg_rate: 79 },
-            { period_start: '2026-04-14', label: 'W8', services_count: 6, avg_present: 1220, avg_rate: 97 },
-            { period_start: '2026-04-21', label: 'W9', services_count: 6, avg_present: 920, avg_rate: 81 },
-            { period_start: '2026-04-28', label: 'W10', services_count: 7, avg_present: 1260, avg_rate: 99 },
-            { period_start: '2026-05-05', label: 'W11', services_count: 7, avg_present: 990, avg_rate: 85 },
-            { period_start: '2026-05-12', label: 'W12', services_count: 7, avg_present: 1290, avg_rate: 99 },
+            {
+                period_start: '2026-02-24',
+                label: 'W1',
+                services_count: 4,
+                avg_present: 720,
+                avg_rate: 66,
+            },
+            {
+                period_start: '2026-03-03',
+                label: 'W2',
+                services_count: 4,
+                avg_present: 920,
+                avg_rate: 78,
+            },
+            {
+                period_start: '2026-03-10',
+                label: 'W3',
+                services_count: 5,
+                avg_present: 810,
+                avg_rate: 73,
+            },
+            {
+                period_start: '2026-03-17',
+                label: 'W4',
+                services_count: 5,
+                avg_present: 1040,
+                avg_rate: 88,
+            },
+            {
+                period_start: '2026-03-24',
+                label: 'W5',
+                services_count: 5,
+                avg_present: 860,
+                avg_rate: 75,
+            },
+            {
+                period_start: '2026-03-31',
+                label: 'W6',
+                services_count: 6,
+                avg_present: 1180,
+                avg_rate: 95,
+            },
+            {
+                period_start: '2026-04-07',
+                label: 'W7',
+                services_count: 5,
+                avg_present: 900,
+                avg_rate: 79,
+            },
+            {
+                period_start: '2026-04-14',
+                label: 'W8',
+                services_count: 6,
+                avg_present: 1220,
+                avg_rate: 97,
+            },
+            {
+                period_start: '2026-04-21',
+                label: 'W9',
+                services_count: 6,
+                avg_present: 920,
+                avg_rate: 81,
+            },
+            {
+                period_start: '2026-04-28',
+                label: 'W10',
+                services_count: 7,
+                avg_present: 1260,
+                avg_rate: 99,
+            },
+            {
+                period_start: '2026-05-05',
+                label: 'W11',
+                services_count: 7,
+                avg_present: 990,
+                avg_rate: 85,
+            },
+            {
+                period_start: '2026-05-12',
+                label: 'W12',
+                services_count: 7,
+                avg_present: 1290,
+                avg_rate: 99,
+            },
         ],
         joiners: buildHeavyJoiners(120),
         birthdays: buildHeavyBirthdays(120),
@@ -429,7 +1172,9 @@ function resolveMockScenario(): MockScenario | null {
         return null;
     }
 
-    const value = new URLSearchParams(window.location.search).get('mockMetrics');
+    const value = new URLSearchParams(window.location.search).get(
+        'mockMetrics',
+    );
 
     if (!value) {
         return null;
@@ -462,9 +1207,11 @@ export default function Dashboard(props: DashboardPageProps) {
 
     const metricMembers = mockData?.members ?? props.members;
     const metricLastService = mockData?.lastService ?? props.lastService;
-    const metricTrend = mockData?.overviewTrend ?? props.attendanceOverviewTrend;
+    const metricTrend =
+        mockData?.overviewTrend ?? props.attendanceOverviewTrend;
     const attendanceTrend = mockData?.attendanceTrend ?? props.attendanceTrend;
-    const attendanceTrendMeta = mockData?.attendanceMeta ?? props.attendanceTrendMeta;
+    const attendanceTrendMeta =
+        mockData?.attendanceMeta ?? props.attendanceTrendMeta;
 
     const activityJoiners = mockData?.joiners ?? props.recentJoiners;
     const activityBirthdays = mockData?.birthdays ?? props.upcomingBirthdays;
@@ -514,14 +1261,14 @@ export default function Dashboard(props: DashboardPageProps) {
                             </p>
                         </div>
 
-                        <div className="w-full md:w-72 ">
+                        <div className="w-full md:w-72">
                             <Select
                                 value={attendanceTrendMeta.service_type ?? ''}
                                 disabled={
                                     Boolean(mockData) ||
                                     filterReloading ||
-                                    attendanceTrendMeta
-                                        .service_type_options.length === 0
+                                    attendanceTrendMeta.service_type_options
+                                        .length === 0
                                 }
                                 onValueChange={(value) =>
                                     handleServiceTypeChange(value as string)
@@ -535,8 +1282,8 @@ export default function Dashboard(props: DashboardPageProps) {
                                     />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {attendanceTrendMeta
-                                        .service_type_options.length === 0 ? (
+                                    {attendanceTrendMeta.service_type_options
+                                        .length === 0 ? (
                                         <SelectItem value="">
                                             No Service types yet
                                         </SelectItem>
@@ -565,9 +1312,12 @@ export default function Dashboard(props: DashboardPageProps) {
                             trend={metricTrend}
                         />
 
-                        <AttendanceChart data={attendanceTrend} meta={attendanceTrendMeta} />
+                        <AttendanceChart
+                            data={attendanceTrend}
+                            meta={attendanceTrendMeta}
+                        />
                     </div>
-                    <div className="lg:col-span-3 flex">
+                    <div className="flex lg:col-span-3">
                         <ActivityPulse
                             joiners={activityJoiners}
                             birthdays={activityBirthdays}
@@ -580,7 +1330,6 @@ export default function Dashboard(props: DashboardPageProps) {
         </>
     );
 }
-
 
 Dashboard.layout = (page: React.ReactNode) => (
     <AppLayout breadcrumbs={[{ title: 'Dashboard', href: dashboard().url }]}>

@@ -5,6 +5,9 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            features: {
+                communicationsSettings: boolean;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

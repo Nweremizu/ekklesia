@@ -12,15 +12,12 @@ import type {
     MembershipStats,
 } from '@/types/dashboard';
 
-
 interface Props {
     members: MembershipStats;
     lastService: LastServiceSummary;
     trend: AttendanceTrendPoint[];
 }
 export function MetricCards({ members, lastService, trend }: Props) {
-
-
     const attendanceSeries = useMemo(
         () => trend.map((p) => p.avg_rate),
         [trend],

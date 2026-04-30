@@ -140,7 +140,10 @@ export default function Features() {
                                 }}
                             >
                                 <span>Learn more</span>
-                                <HugeiconsIcon icon={ArrowRight02Icon} className="h-3.5 w-3.5 -rotate-45" />
+                                <HugeiconsIcon
+                                    icon={ArrowRight02Icon}
+                                    className="h-3.5 w-3.5 -rotate-45"
+                                />
                             </button>
                         </CardReveal>
                     ))}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Enums\AttendanceStatus;
@@ -365,14 +367,14 @@ class DashboardController extends Controller
         $members = Member::query()
             ->whereNotNull('date_of_birth')
             ->get()
-            ->filter(function (Member $m) use ($mmddList) {
+            ->filter(function (Member $m) use ($mmddList): bool {
                 $mmdd = $m->date_of_birth?->format('m-d');
 
                 return $mmdd !== null && $mmddList->contains($mmdd);
             });
 
         return $members
-            ->map(function (Member $m) use ($today, $windowDates) {
+            ->map(function (Member $m) use ($today, $windowDates): array {
                 $dob = $m->date_of_birth;
                 $targetMmdd = $dob->format('m-d');
 
@@ -444,7 +446,7 @@ class DashboardController extends Controller
         ];
 
         $orderedBuckets = collect($ageBoundaries)
-            ->map(function (array $range, string $label) use ($today) {
+            ->map(function (array $range, string $label) use ($today): array {
                 [$minBirthDate, $maxBirthDate] = $range;
 
                 $query = Member::query()->whereNotNull('date_of_birth');

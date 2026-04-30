@@ -71,7 +71,7 @@ class MemberController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): void
     {
         //
     }

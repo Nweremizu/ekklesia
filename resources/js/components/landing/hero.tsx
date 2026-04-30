@@ -7,7 +7,7 @@ import { EASE_OUT, WordsPullUp } from '@/components/Animations/words-pullup';
 type HeroProps = {
     primaryHref: string;
     primaryLabel: string;
-}
+};
 
 export function Hero({ primaryHref, primaryLabel }: HeroProps) {
     return (

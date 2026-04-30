@@ -3,7 +3,6 @@ import {
     ChevronDown,
     ChevronUp,
     MoreHorizontal,
-
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@inertiajs/react';
@@ -11,11 +10,8 @@ import type { ReactNode } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TableCell, TableRow } from '@/components/ui/table';
-import {
-    formatChurchDate,
-} from '@/lib/church-localization';
-import type {
-    ChurchLocalization} from '@/lib/church-localization';
+import { formatChurchDate } from '@/lib/church-localization';
+import type { ChurchLocalization } from '@/lib/church-localization';
 import { cn } from '@/lib/utils';
 import type { AtRiskMember } from '@/types/dashboard';
 
@@ -52,7 +48,7 @@ function Row({
             <TableCell className="py-3 align-middle">
                 <Link
                     // TODO: href={membersRoute.show(member.id).url}
-                    href={"#"}
+                    href={'#'}
                     className="flex items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                     <Avatar size="sm">
@@ -96,7 +92,11 @@ function Row({
                     aria-label={'More actions for ' + member.name}
                     className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
-                    <HugeiconsIcon icon={MoreHorizontal} className="size-3.5" aria-hidden />
+                    <HugeiconsIcon
+                        icon={MoreHorizontal}
+                        className="size-3.5"
+                        aria-hidden
+                    />
                 </button>
             </TableCell>
         </TableRow>
@@ -154,12 +154,24 @@ function SortButton({
             {children}
             {active ? (
                 dir === 'asc' ? (
-                    <HugeiconsIcon icon={ChevronUp} className="size-3" aria-hidden />
+                    <HugeiconsIcon
+                        icon={ChevronUp}
+                        className="size-3"
+                        aria-hidden
+                    />
                 ) : (
-                    <HugeiconsIcon icon={ChevronDown} className="size-3" aria-hidden />
+                    <HugeiconsIcon
+                        icon={ChevronDown}
+                        className="size-3"
+                        aria-hidden
+                    />
                 )
             ) : (
-                <HugeiconsIcon icon={ArrowUpDownIcon} className="size-3 opacity-60" aria-hidden />
+                <HugeiconsIcon
+                    icon={ArrowUpDownIcon}
+                    className="size-3 opacity-60"
+                    aria-hidden
+                />
             )}
         </button>
     );
@@ -239,7 +251,6 @@ function initials(name: string): string {
         .map((p) => p[0]?.toUpperCase() ?? '')
         .join('');
 }
-
 
 export {
     Row,

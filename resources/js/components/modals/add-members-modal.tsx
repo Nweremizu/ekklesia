@@ -48,6 +48,10 @@ type FormData = {
     role: GroupRole;
 };
 
+const ASSIGNABLE_ROLE_OPTIONS = ROLE_OPTIONS.filter(
+    (option) => option.value !== 'leader',
+);
+
 export function AddMembersDialog({
     open,
     groupId,
@@ -260,7 +264,7 @@ export function AddMembersDialog({
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                {ROLE_OPTIONS.map((option) => (
+                                {ASSIGNABLE_ROLE_OPTIONS.map((option) => (
                                     <SelectItem
                                         key={option.value}
                                         value={option.value}
@@ -285,6 +289,7 @@ export function AddMembersDialog({
                             Cancel
                         </Button>
                         <Button
+                            id="add-group-members-submit"
                             type="submit"
                             disabled={
                                 processing ||

@@ -1,10 +1,9 @@
+import type {
+    ChurchLocalization} from '@/lib/church-localization';
 import {
-    ChurchLocalization,
     formatChurchDate,
 } from '@/lib/church-localization';
-import {
-    formatChurchWeekday,
-} from '@/lib/church-localization';
+import { formatChurchWeekday } from '@/lib/church-localization';
 
 function formatDelta(delta: number, suffix: string) {
     if (delta === 0) {
@@ -69,12 +68,12 @@ export function relativeLabel(
     localization: ChurchLocalization,
 ): string {
     if (daysAway === 0) {
-return 'Today';
-}
+        return 'Today';
+    }
 
     if (daysAway === 1) {
-return 'Tomorrow';
-}
+        return 'Tomorrow';
+    }
 
     if (daysAway < 7) {
         const target = new Date();

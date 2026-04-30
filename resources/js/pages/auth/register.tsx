@@ -1,19 +1,19 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
+import { Head, Link, useForm } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
 
-import { store } from "@/actions/App/Http/Controllers/Auth/RegisteredUserController";
-import { Button } from "@/components/ui/button";
+import { store } from '@/actions/App/Http/Controllers/Auth/RegisteredUserController';
+import { Button } from '@/components/ui/button';
 import {
     Field,
     FieldContent,
     FieldError,
     FieldGroup,
     FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
-import AuthLayout from "@/layouts/auth-layout";
-import { login } from "@/routes";
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
+import AuthLayout from '@/layouts/auth-layout';
+import { login } from '@/routes';
 
 type RegisterFormData = {
     name: string;
@@ -27,21 +27,21 @@ type RegisterFormData = {
 
 export default function Register() {
     const query =
-        typeof window !== "undefined"
+        typeof window !== 'undefined'
             ? new URLSearchParams(window.location.search)
             : new URLSearchParams();
 
-    const invitationToken = query.get("invitation_token") ?? "";
-    const invitationEmail = query.get("email") ?? "";
-    const churchId = query.get("church_id") ?? "";
-    const inviterId = query.get("inviter_id") ?? "";
+    const invitationToken = query.get('invitation_token') ?? '';
+    const invitationEmail = query.get('email') ?? '';
+    const churchId = query.get('church_id') ?? '';
+    const inviterId = query.get('inviter_id') ?? '';
 
     const { data, setData, post, processing, errors, reset } =
         useForm<RegisterFormData>({
-            name: "",
+            name: '',
             email: invitationEmail,
-            password: "",
-            password_confirmation: "",
+            password: '',
+            password_confirmation: '',
             invitation_token: invitationToken,
             church_id: churchId,
             inviter_id: inviterId,
@@ -55,7 +55,7 @@ export default function Register() {
 
         post(store.url(), {
             onFinish: () => {
-                reset("password", "password_confirmation");
+                reset('password', 'password_confirmation');
             },
         });
     };
@@ -75,7 +75,7 @@ export default function Register() {
                                 autoComplete="name"
                                 value={data.name}
                                 onChange={(event) =>
-                                    setData("name", event.target.value)
+                                    setData('name', event.target.value)
                                 }
                                 placeholder="Pastor Adaeze Okafor"
                                 disabled={processing}
@@ -95,7 +95,7 @@ export default function Register() {
                                 autoComplete="email"
                                 value={data.email}
                                 onChange={(event) =>
-                                    setData("email", event.target.value)
+                                    setData('email', event.target.value)
                                 }
                                 placeholder="you@yourchurch.org"
                                 disabled={processing || lockInvitationEmail}
@@ -114,7 +114,7 @@ export default function Register() {
                                 autoComplete="new-password"
                                 value={data.password}
                                 onChange={(event) =>
-                                    setData("password", event.target.value)
+                                    setData('password', event.target.value)
                                 }
                                 disabled={processing}
                                 aria-invalid={!!errors.password}
@@ -137,7 +137,7 @@ export default function Register() {
                                 value={data.password_confirmation}
                                 onChange={(event) =>
                                     setData(
-                                        "password_confirmation",
+                                        'password_confirmation',
                                         event.target.value,
                                     )
                                 }
@@ -173,11 +173,11 @@ export default function Register() {
                 )}
 
                 <Button type="submit" className="w-full" disabled={processing}>
-                    {processing ? "Creating account..." : "Create account"}
+                    {processing ? 'Creating account...' : 'Create account'}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground">
-                    Already have an account?{" "}
+                    Already have an account?{' '}
                     <Link href={login()} className="font-medium text-primary">
                         Sign in
                     </Link>

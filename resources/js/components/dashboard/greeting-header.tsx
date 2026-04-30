@@ -46,10 +46,12 @@ export function GreetingHeader({ range, onRangeChange }: Props) {
         >
             <div className="min-w-0">
                 <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight sm:text-[26px]">
-                    <span className="truncate font-heading">Hello, {firstName}</span>
+                    <span className="truncate font-heading">
+                        Hello, {firstName}
+                    </span>
                     <WavingHand />
                 </h1>
-                <p className="mt-1 text-sm text-muted-foreground font-sans">
+                <p className="mt-1 font-sans text-sm text-muted-foreground">
                     Here&rsquo;s what&rsquo;s happening across your church
                     right&nbsp;now.
                 </p>
@@ -57,13 +59,16 @@ export function GreetingHeader({ range, onRangeChange }: Props) {
 
             <div className="flex shrink-0 items-center gap-2">
                 <Popover>
-                    <PopoverTrigger >
+                    <PopoverTrigger>
                         <button
                             type="button"
                             className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                         >
-
-                            <HugeiconsIcon icon={Calendar01Icon} className="size-3.5 text-muted-foreground" aria-hidden />
+                            <HugeiconsIcon
+                                icon={Calendar01Icon}
+                                className="size-3.5 text-muted-foreground"
+                                aria-hidden
+                            />
                             <span>{activeRange.label}</span>
                         </button>
                     </PopoverTrigger>
@@ -101,7 +106,11 @@ export function GreetingHeader({ range, onRangeChange }: Props) {
                             aria-label="More dashboard options"
                             className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                         >
-                            <HugeiconsIcon icon={MoreHorizontal} className="size-4" aria-hidden />
+                            <HugeiconsIcon
+                                icon={MoreHorizontal}
+                                className="size-4"
+                                aria-hidden
+                            />
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-44">

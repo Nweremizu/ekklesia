@@ -10,8 +10,7 @@ import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { DashCard } from '@/components/dashboard/metric-card';
-import type {
-    TabKey} from '@/components/dashboard/utils';
+import type { TabKey } from '@/components/dashboard/utils';
 import {
     daysSince,
     formatBirthdayChip,
@@ -21,11 +20,13 @@ import {
 } from '@/components/dashboard/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useChurchLocalization } from '@/hooks/use-church-localization';
-import {
-    formatChurchDate,
-} from '@/lib/church-localization';
-import type {ChurchLocalization} from '@/lib/church-localization';
-import type { AtRiskMember, BirthdayMember, RecentJoiner } from '@/types/dashboard';
+import { formatChurchDate } from '@/lib/church-localization';
+import type { ChurchLocalization } from '@/lib/church-localization';
+import type {
+    AtRiskMember,
+    BirthdayMember,
+    RecentJoiner,
+} from '@/types/dashboard';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 type ActivityKind = 'joiner' | 'birthday' | 'risk';
@@ -113,13 +114,13 @@ export function ActivityPulse({ joiners, birthdays, atRisk }: Props) {
             index={3}
             label="Activity pulse"
             icon={Clock01Icon}
-            containerClassName={"w-full"}
-            className="p-2!  h-[95.4%]"
+            containerClassName={'w-full'}
+            className="h-[95.4%] p-2!"
         >
             <Tabs
                 value={tab}
                 onValueChange={handleTabChange}
-                className="flex flex-1! flex-col h-full w-full"
+                className="flex h-full w-full flex-1! flex-col"
             >
                 <div className={'px-2 pt-3'}>
                     <TabsList className="grid h-auto w-full grid-cols-3 rounded-lg bg-muted p-0.5 text-[12px]">
@@ -213,7 +214,7 @@ export function ActivityPulse({ joiners, birthdays, atRisk }: Props) {
                                                         // members.show(
                                                         //     item.memberId,
                                                         // ).url
-                                                        "#"
+                                                        '#'
                                                     }
                                                     className="group/row grid grid-cols-[1.75rem_1fr] items-start gap-x-3 rounded-lg px-2 py-2.5 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-accent/60 motion-reduce:transition-none"
                                                 >
@@ -345,7 +346,7 @@ function KindIcon({ kind }: { kind: ActivityKind }) {
     return (
         <span
             aria-hidden
-            className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-linear-to-b from-transparent via-transparent dark:to-neutral-950 to-neutral-100 p-1.5 text-center text-sm font-medium ring-1 ring-border ring-inset dark:ring-border/20"
+            className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-linear-to-b from-transparent via-transparent to-neutral-100 p-1.5 text-center text-sm font-medium ring-1 ring-border ring-inset dark:to-neutral-950 dark:ring-border/20"
             style={{ color: map.fg }}
         >
             {map.icon}

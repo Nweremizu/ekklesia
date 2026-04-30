@@ -3,7 +3,7 @@ import { AppContent } from '@/components/layout/app-content';
 import { AppShell } from '@/components/layout/app-shell';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { AppSidebarHeader } from '@/components/layout/app-sidebar-header';
-import {cn} from "@/lib/utils";
+import { cn } from '@/lib/utils';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({
@@ -22,7 +22,7 @@ export default function AppSidebarLayout({
                     className={cn(
                         'flex flex-col gap-4',
                         isSettingsPage
-                            ? 'h-[90%] overflow-hidden'
+                            ? 'min-h-0 flex-1 overflow-hidden'
                             : 'flex-1 overflow-y-auto',
                     )}
                 >

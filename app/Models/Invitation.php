@@ -1,30 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\InvitationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
 
+#[Fillable([
+    'church_id',
+    'invited_by',
+    'accepted_by',
+    'email',
+    'role_id',
+    'note',
+    'token',
+    'expires_at',
+    'accepted_at',
+])]
 class Invitation extends Model
 {
     /** @use HasFactory<InvitationFactory> */
     use HasFactory, HasUuids;
 
-    protected $fillable = [
-        'church_id',
-        'invited_by',
-        'accepted_by',
-        'email',
-        'role_id',
-        'note',
-        'token',
-        'expires_at',
-        'accepted_at',
-    ];
-
+    #[Override]
     protected function casts(): array
     {
         return [

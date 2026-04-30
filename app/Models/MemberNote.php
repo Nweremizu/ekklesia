@@ -1,26 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Override;
 
+#[Fillable([
+    'church_id', 'member_id', 'author_id',
+    'type', 'content', 'is_private',
+])]
 class MemberNote extends Model
 {
     use HasUuids, SoftDeletes;
 
-    protected $fillable = [
-        'church_id', 'member_id', 'author_id',
-        'type', 'content', 'is_private',
-    ];
-
+    #[Override]
     protected function casts(): array
     {
         return ['is_private' => 'boolean'];
     }
 
+    #[Override]
     protected static function booted(): void
     {
         // Filter out private notes for non-admins/non-owners

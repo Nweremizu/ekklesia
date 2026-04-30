@@ -1,10 +1,10 @@
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
 
-import { destroy } from "@/actions/App/Http/Controllers/Auth/LoginController";
-import { send } from "@/actions/App/Http/Controllers/Auth/EmailVerificationController";
-import { Button } from "@/components/ui/button";
-import AuthLayout from "@/layouts/auth-layout";
+import { send } from '@/actions/App/Http/Controllers/Auth/EmailVerificationController';
+import { destroy } from '@/actions/App/Http/Controllers/Auth/LoginController';
+import { Button } from '@/components/ui/button';
+import AuthLayout from '@/layouts/auth-layout';
 
 type SharedProps = {
     status?: string;
@@ -31,7 +31,7 @@ export default function VerifyEmail() {
                     before entering the app.
                 </p>
 
-                {status === "verification-link-sent" ? (
+                {status === 'verification-link-sent' ? (
                     <p className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
                         A new verification link has been sent to your email
                         address.
@@ -45,13 +45,13 @@ export default function VerifyEmail() {
                         disabled={processing}
                     >
                         {processing
-                            ? "Sending link..."
-                            : "Resend verification email"}
+                            ? 'Sending link...'
+                            : 'Resend verification email'}
                     </Button>
                 </form>
 
                 <p className="text-center text-sm text-muted-foreground">
-                    Need to switch accounts?{" "}
+                    Need to switch accounts?{' '}
                     <Link
                         href={destroy.url()}
                         method="post"

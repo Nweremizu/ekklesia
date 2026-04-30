@@ -1,13 +1,13 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { motion, type HTMLMotionProps, useReducedMotion } from "motion/react"
+import { motion, type HTMLMotionProps, type Transition, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 
-const MENU_OPEN_SPRING = { type: "spring", stiffness: 440, damping: 30, mass: 0.78 }
-const MENU_CLOSE_SPRING = { type: "spring", stiffness: 560, damping: 36, mass: 0.7 }
+const MENU_OPEN_SPRING: Transition = { type: "spring", stiffness: 440, damping: 30, mass: 0.78 }
+const MENU_CLOSE_SPRING: Transition = { type: "spring", stiffness: 560, damping: 36, mass: 0.7 }
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />

@@ -1,9 +1,7 @@
 import type { SVGAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-export default function LogoIcon(
-    props: SVGAttributes<SVGSVGElement>,
-) {
+export default function LogoIcon(props: SVGAttributes<SVGSVGElement>) {
     return (
         <svg
             {...props}
@@ -29,7 +27,12 @@ export default function LogoIcon(
 export function AppLogo(props: { className: string; iconClassName: string }) {
     return (
         <div className={props.className}>
-            <LogoIcon className={cn(" fill-current text-foreground", props.iconClassName)} />
+            <LogoIcon
+                className={cn(
+                    'fill-current text-foreground',
+                    props.iconClassName,
+                )}
+            />
             Ekklesia
         </div>
     );

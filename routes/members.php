@@ -1,5 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\MemberController;
 use Illuminate\Support\Facades\Route;
@@ -20,7 +24,6 @@ Route::prefix('members')
         Route::get('/{member}', [MemberController::class, 'show'])->name('show');
     });
 
-
 Route::prefix('groups')
     ->name('groups.')
     ->group(function () {
@@ -35,4 +38,29 @@ Route::prefix('groups')
         Route::put('/{group}', [GroupController::class, 'update'])->name('update');
         Route::delete('/{group}', [GroupController::class, 'destroy'])->name('destroy');
         Route::get('/{group}', [GroupController::class, 'show'])->name('show');
+    });
+
+Route::prefix('families')
+    ->name('families.')
+    ->group(function () {
+        Route::get('/', [FamilyController::class, 'index'])->name('index');
+        Route::get('/create', [FamilyController::class, 'create'])->name('create');
+        Route::post('/', [FamilyController::class, 'store'])->name('store');
+        Route::post('/{family}/archive', [FamilyController::class, 'archive'])->name('archive');
+        Route::post('/{family}/members', [FamilyController::class, 'attachMember'])->name('members.attach');
+        Route::post('/{family}/members/store', [FamilyController::class, 'storeMember'])->name('members.store');
+        Route::delete('/{family}/members/{member}', [FamilyController::class, 'detachMember'])->name('members.detach');
+        Route::get('/{family}/edit', [FamilyController::class, 'edit'])->name('edit');
+        Route::put('/{family}', [FamilyController::class, 'update'])->name('update');
+        Route::get('/{family}', [FamilyController::class, 'show'])->name('show');
+    });
+
+Route::prefix('attendance')
+    ->name('attendance.')
+    ->group(function () {
+        Route::get('/', [AttendanceController::class, 'index'])->name('index');
+        Route::post('/services', [AttendanceController::class, 'storeService'])->name('services.store');
+        Route::get('/{service}', [AttendanceController::class, 'show'])->name('show');
+        Route::post('/{service}/records', [AttendanceController::class, 'markBulk'])->name('records.store');
+        Route::put('/{service}/records/{attendance}', [AttendanceController::class, 'update'])->name('records.update');
     });

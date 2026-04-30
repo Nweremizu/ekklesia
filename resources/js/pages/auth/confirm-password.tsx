@@ -1,16 +1,16 @@
-import { Head, useForm } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
-import { store } from "@/actions/App/Http/Controllers/Auth/ConfirmPasswordController";
-import { Button } from "@/components/ui/button";
+import { Head, useForm } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
+import { store } from '@/actions/App/Http/Controllers/Auth/ConfirmPasswordController';
+import { Button } from '@/components/ui/button';
 import {
     Field,
     FieldContent,
     FieldError,
     FieldGroup,
     FieldLabel,
-} from "@/components/ui/field";
-import { PasswordInput } from "@/components/ui/password-input";
-import AuthLayout from "@/layouts/auth-layout";
+} from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
+import AuthLayout from '@/layouts/auth-layout';
 
 type ConfirmPasswordFormData = {
     password: string;
@@ -19,14 +19,14 @@ type ConfirmPasswordFormData = {
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } =
         useForm<ConfirmPasswordFormData>({
-            password: "",
+            password: '',
         });
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         post(store.url(), {
-            onFinish: () => reset("password"),
+            onFinish: () => reset('password'),
         });
     };
 
@@ -35,7 +35,7 @@ export default function ConfirmPassword() {
             <Head title="Confirm password" />
 
             <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
-                <p className="text-sm text-muted-foreground text-pretty">
+                <p className="text-sm text-pretty text-muted-foreground">
                     Confirm your password to continue with this sensitive
                     action.
                 </p>
@@ -49,7 +49,7 @@ export default function ConfirmPassword() {
                                 autoComplete="current-password"
                                 value={data.password}
                                 onChange={(event) =>
-                                    setData("password", event.target.value)
+                                    setData('password', event.target.value)
                                 }
                                 disabled={processing}
                                 aria-invalid={!!errors.password}
@@ -63,7 +63,7 @@ export default function ConfirmPassword() {
                 </FieldGroup>
 
                 <Button type="submit" className="w-full" disabled={processing}>
-                    {processing ? "Confirming..." : "Confirm password"}
+                    {processing ? 'Confirming...' : 'Confirm password'}
                 </Button>
             </form>
         </>

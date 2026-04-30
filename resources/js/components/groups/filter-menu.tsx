@@ -9,6 +9,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
+import { ACTIVE_OPTIONS, TYPE_OPTIONS } from '@/components/groups/constants';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -29,7 +30,6 @@ import type {
     GroupParentOption,
     GroupsFilters,
 } from '@/types';
-import { ACTIVE_OPTIONS, TYPE_OPTIONS } from '@/components/groups/constants';
 
 interface Props {
     filters: GroupsFilters;
@@ -132,6 +132,14 @@ export function FilterMenu({
             : filters.is_active
               ? 'Active'
               : 'Inactive';
+    const selectedParentLabel = filters.parent_group_id
+        ? (parents.find((parent) => parent.id === filters.parent_group_id)
+              ?.name ?? 'Any parent')
+        : 'Any parent';
+    const selectedLeaderLabel = filters.leader_id
+        ? (leaders.find((leader) => leader.id === filters.leader_id)
+              ?.display_name ?? 'Any leader')
+        : 'Any leader';
 
     return (
         <Popover>
@@ -263,7 +271,9 @@ export function FilterMenu({
                                                 }
                                             >
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Any parent" />
+                                                    <SelectValue placeholder="Any parent">
+                                                        {selectedParentLabel}
+                                                    </SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value={ALL}>
@@ -299,7 +309,9 @@ export function FilterMenu({
                                                 }
                                             >
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Any leader" />
+                                                    <SelectValue placeholder="Any leader">
+                                                        {selectedLeaderLabel}
+                                                    </SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value={ALL}>

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
 use App\Enums\GroupType;
@@ -9,6 +11,7 @@ use App\Models\Group;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Override;
 
 class UpdateGroupRequest extends FormRequest
 {
@@ -25,6 +28,7 @@ class UpdateGroupRequest extends FormRequest
         return $this->user()?->can('update', $group) ?? false;
     }
 
+    #[Override]
     protected function prepareForValidation(): void
     {
         $setting = $this->churchSetting();
@@ -79,6 +83,7 @@ class UpdateGroupRequest extends FormRequest
     /**
      * @return array<string, string>
      */
+    #[Override]
     public function messages(): array
     {
         return [

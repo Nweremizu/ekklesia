@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Observers\ChurchObserver;
 use Database\Factories\ChurchFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -15,37 +18,38 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
+use Override;
 
 #[ObservedBy([ChurchObserver::class])]
+#[Fillable([
+    'owner_id',
+    'name',
+    'legal_name',
+    'slug',
+    'email',
+    'phone',
+    'country',
+    'state',
+    'city',
+    'address',
+    'postal_code',
+    'latitude',
+    'longitude',
+    'logo_path',
+    'favicon_path',
+    'cover_image_path',
+    'brand_primary_color',
+    'brand_secondary_color',
+    'timezone',
+    'currency',
+    'status',
+])]
 class Church extends Model
 {
     /** @use HasFactory<ChurchFactory> */
     use HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = [
-        'owner_id',
-        'name',
-        'legal_name',
-        'slug',
-        'email',
-        'phone',
-        'country',
-        'state',
-        'city',
-        'address',
-        'postal_code',
-        'latitude',
-        'longitude',
-        'logo_path',
-        'favicon_path',
-        'cover_image_path',
-        'brand_primary_color',
-        'brand_secondary_color',
-        'timezone',
-        'currency',
-        'status',
-    ];
-
+    #[Override]
     protected function casts(): array
     {
         return [

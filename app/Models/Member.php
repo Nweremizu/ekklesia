@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\MembershipStatus;
 use App\Enums\MembershipType;
 use App\Observers\MemberObserver;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -12,46 +15,47 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Override;
 
 #[ObservedBy([MemberObserver::class])]
+#[Fillable([
+    'church_id',
+    'user_id',
+    'family_id',
+    'added_by',
+    'member_number',
+    'first_name',
+    'last_name',
+    'middle_name',
+    'gender',
+    'date_of_birth',
+    'profile_photo_path',
+    'marital_status',
+    'occupation',
+    'employer',
+    'email',
+    'phone',
+    'phone_secondary',
+    'address',
+    'city',
+    'state',
+    'country',
+    'membership_status',
+    'membership_type',
+    'joined_at',
+    'baptism_date',
+    'baptism_type',
+    'salvation_date',
+    'previous_church',
+    'emergency_contact_name',
+    'emergency_contact_phone',
+    'emergency_contact_relationship',
+])]
 class Member extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = [
-        'church_id',
-        'user_id',
-        'family_id',
-        'added_by',
-        'member_number',
-        'first_name',
-        'last_name',
-        'middle_name',
-        'gender',
-        'date_of_birth',
-        'profile_photo_path',
-        'marital_status',
-        'occupation',
-        'employer',
-        'email',
-        'phone',
-        'phone_secondary',
-        'address',
-        'city',
-        'state',
-        'country',
-        'membership_status',
-        'membership_type',
-        'joined_at',
-        'baptism_date',
-        'baptism_type',
-        'salvation_date',
-        'previous_church',
-        'emergency_contact_name',
-        'emergency_contact_phone',
-        'emergency_contact_relationship',
-    ];
-
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -65,6 +69,7 @@ class Member extends Model
     }
 
     // ── Global Scope: always filter by the authenticated user's church ──
+    #[Override]
     protected static function booted(): void
     {
         static::addGlobalScope('church', function (Builder $builder) {
@@ -88,15 +93,15 @@ class Member extends Model
         $last = static::withoutGlobalScopes()
             ->where('church_id', $churchId)
             ->withTrashed()
-            ->orderByDesc('created_at')
+            ->orderByDesc('member_number')
             ->lockForUpdate()
             ->value('member_number');
 
         $next = $last
-            ? (int) preg_replace('/\D/', '', $last) + 1
+            ? (int) preg_replace('/\D/', '', (string) $last) + 1
             : 1;
 
-        return 'MBR-'.str_pad($next, 5, '0', STR_PAD_LEFT);
+        return 'MBR-'.str_pad((string) $next, 5, '0', STR_PAD_LEFT);
     }
 
     // ── Relationships ────────────────────────────────────────────────────

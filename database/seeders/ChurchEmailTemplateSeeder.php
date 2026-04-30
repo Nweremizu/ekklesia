@@ -19,7 +19,7 @@ class ChurchEmailTemplateSeeder extends Seeder
         [
             'key' => 'invite',
             'subject' => "You're invited to join {{ church.name }}",
-            'body_html' => '<p>Hi {{ invitee.first_name }},</p><p>{{ inviter.name }} invited you to join {{ church.name }} on our platform. Click the link below to accept.</p><p>{{ invite.url }}</p>',
+            'body_html' => '<p>We are glad to invite you into the life of {{ church.name }}.</p><p>You can review this invitation, create your account, and continue with registration using the secure button in this email.</p><p>If you were expecting this invitation, you can proceed with confidence.</p>',
         ],
         [
             'key' => 'service_reminder',

@@ -20,14 +20,17 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
-
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
+                            render={<Link href={item.href} prefetch />}
                         >
-                            <Link href={item.href} prefetch className={"flex items-center gap-2 w-full" }>
-                                {item.icon && <HugeiconsIcon icon={item.icon} className={"size-5"} /> }
-                                <span>{item.title}</span>
-                            </Link>
+                            {item.icon && (
+                                <HugeiconsIcon
+                                    icon={item.icon}
+                                    className={'size-5'}
+                                />
+                            )}
+                            <span>{item.title}</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}

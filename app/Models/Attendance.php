@@ -1,28 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\AttendanceStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
 
+#[Fillable([
+    'church_id',
+    'service_id',
+    'member_id',
+    'status',
+    'marked_by',
+])]
+#[Table(name: 'attendance')]
 class Attendance extends Model
 {
     use HasFactory, HasUuids;
 
-    protected $table = 'attendance';
-
-    protected $fillable = [
-        'church_id',
-        'service_id',
-        'member_id',
-        'status',
-        'marked_by',
-    ];
-
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -30,6 +34,7 @@ class Attendance extends Model
         ];
     }
 
+    #[Override]
     protected static function booted(): void
     {
         static::addGlobalScope('church', function (Builder $builder) {

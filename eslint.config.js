@@ -107,6 +107,13 @@ export default [
     },
     {
         ignores: [
+            '.agents/**',
+            '.ai/**',
+            '.claude/**',
+            '.codex/**',
+            '.gemini/**',
+            '.github/skills/**',
+            '.junie/**',
             'vendor',
             'node_modules',
             'public',

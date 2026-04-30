@@ -42,7 +42,6 @@ import type {
     MembersFilters,
 } from '@/types';
 
-
 interface Props {
     filters: MembersFilters;
     groups: GroupOption[];
@@ -68,8 +67,13 @@ const screenTransition = {
     mass: 0.9,
 };
 
-
-export function FilterMenu({ filters, groups, families, onChange, onClear }: Props) {
+export function FilterMenu({
+    filters,
+    groups,
+    families,
+    onChange,
+    onClear,
+}: Props) {
     const [screen, setScreen] = useState<Screen>(null);
     const [direction, setDirection] = useState(1);
     const [customRange, setCustomRange] = useState<DateRange | undefined>(() =>
@@ -158,12 +162,24 @@ export function FilterMenu({ filters, groups, families, onChange, onClear }: Pro
     };
 
     const joinedSummary = formatJoinedSummary(filters);
+    const selectedGroupLabel = filters.group_id
+        ? (groups.find((group) => group.id === filters.group_id)?.name ??
+          'Any group')
+        : 'Any group';
+    const selectedFamilyLabel = filters.family_id
+        ? (families.find((family) => family.id === filters.family_id)?.name ??
+          'Any family')
+        : 'Any family';
 
     return (
         <Popover>
-            <PopoverTrigger >
+            <PopoverTrigger>
                 <Button variant="outline" size="lg" className="gap-2">
-                    <HugeiconsIcon icon={FilterIcon} className="size-4" aria-hidden />
+                    <HugeiconsIcon
+                        icon={FilterIcon}
+                        className="size-4"
+                        aria-hidden
+                    />
                     <span>Filter</span>
                     {activeCount > 0 && (
                         <motion.span
@@ -276,7 +292,11 @@ export function FilterMenu({ filters, groups, families, onChange, onClear }: Pro
                                                         {joinedSummary}
                                                     </span>
                                                 )}
-                                                <HugeiconsIcon icon={ChevronRight} className="size-4 text-muted-foreground" aria-hidden />
+                                                <HugeiconsIcon
+                                                    icon={ChevronRight}
+                                                    className="size-4 text-muted-foreground"
+                                                    aria-hidden
+                                                />
                                             </div>
                                         </button>
                                     </div>
@@ -298,7 +318,9 @@ export function FilterMenu({ filters, groups, families, onChange, onClear }: Pro
                                                 }
                                             >
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Any group" />
+                                                    <SelectValue placeholder="Any group">
+                                                        {selectedGroupLabel}
+                                                    </SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value={ALL}>
@@ -334,7 +356,9 @@ export function FilterMenu({ filters, groups, families, onChange, onClear }: Pro
                                                 }
                                             >
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Any family" />
+                                                    <SelectValue placeholder="Any family">
+                                                        {selectedFamilyLabel}
+                                                    </SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value={ALL}>

@@ -17,7 +17,8 @@ export function Sparkline({ series, direction }: SparklineProps) {
         [series],
     );
 
-    const hasSignal = chartData.length > 0 && chartData.some((point) => point.value !== 0);
+    const hasSignal =
+        chartData.length > 0 && chartData.some((point) => point.value !== 0);
 
     const chartConfig = useMemo<ChartConfig>(
         () => ({
@@ -34,9 +35,14 @@ export function Sparkline({ series, direction }: SparklineProps) {
             <ChartContainer
                 config={chartConfig}
                 initialDimension={{ width: 92, height: 40 }}
-                className="h-10 w-23 shrink-0 aspect-auto"
+                className="aspect-auto h-10 w-23 shrink-0"
             >
-                <LineChart data={[{ index: 0, value: 0.5 }, { index: 1, value: 0.5 }]}>
+                <LineChart
+                    data={[
+                        { index: 0, value: 0.5 },
+                        { index: 1, value: 0.5 },
+                    ]}
+                >
                     <XAxis dataKey="index" hide />
                     <YAxis hide domain={[0, 1]} />
                     <Line
@@ -57,13 +63,24 @@ export function Sparkline({ series, direction }: SparklineProps) {
         <ChartContainer
             config={chartConfig}
             initialDimension={{ width: 92, height: 40 }}
-            className="h-10 w-23 shrink-0 aspect-auto"
+            className="aspect-auto h-10 w-23 shrink-0"
         >
-            <AreaChart data={chartData} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
+            <AreaChart
+                data={chartData}
+                margin={{ top: 2, right: 2, left: 2, bottom: 2 }}
+            >
                 <defs>
                     <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={trendColor} stopOpacity={0.18} />
-                        <stop offset="100%" stopColor={trendColor} stopOpacity={0} />
+                        <stop
+                            offset="0%"
+                            stopColor={trendColor}
+                            stopOpacity={0.18}
+                        />
+                        <stop
+                            offset="100%"
+                            stopColor={trendColor}
+                            stopOpacity={0}
+                        />
                     </linearGradient>
                 </defs>
 

@@ -1,18 +1,17 @@
 import { Link } from '@inertiajs/react';
 
 const navLinks = [
-    {label: 'Features', href: '#features'},
-    {label: 'Pricing', href: '#pricing'},
-    {label: 'Our Story', href: '#about'},
-    {label: 'Community', href: '#about'},
+    { label: 'Features', href: '#features' },
+    { label: 'Pricing', href: '#pricing' },
+    { label: 'Our Story', href: '#about' },
+    { label: 'Community', href: '#about' },
 ];
 
 type NavProps = {
     primaryHref: string;
-    auth: any
-}
+    auth: any;
+};
 export default function Nav({ primaryHref, auth }: NavProps) {
-
     return (
         <nav
             className={

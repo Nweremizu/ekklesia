@@ -1,29 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
-use Carbon\CarbonImmutable;
 use App\Models\Attendance;
 use App\Models\Church;
+use App\Models\Family;
 use App\Models\Group;
 use App\Models\Member;
 use App\Models\Service;
 use App\Policies\AttendancePolicy;
 use App\Policies\ChurchPolicy;
+use App\Policies\FamilyPolicy;
 use App\Policies\GroupPolicy;
 use App\Policies\MemberPolicy;
 use App\Policies\ServicePolicy;
-use Illuminate\Support\Facades\Gate;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Override;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
      */
+    #[Override]
     public function register(): void
     {
         //
@@ -49,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         );
         Gate::policy(Attendance::class, AttendancePolicy::class);
         Gate::policy(Church::class, ChurchPolicy::class);
+        Gate::policy(Family::class, FamilyPolicy::class);
         Gate::policy(Group::class, GroupPolicy::class);
         Gate::policy(Member::class, MemberPolicy::class);
         Gate::policy(Service::class, ServicePolicy::class);

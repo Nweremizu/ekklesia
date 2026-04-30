@@ -1,14 +1,14 @@
 type ChurchLocalizationSettings = {
     date_format: string;
-    time_format: "12h" | "24h";
+    time_format: '12h' | '24h';
     first_day_of_week: number;
     locale: string;
 };
 
 type ChurchServiceSettings = {
     default_service_time: string | null;
-    attendance_capture_mode: "self_checkin" | "qr" | "roster";
-    default_no_show_status: "present" | "late" | "absent" | "excused";
+    attendance_capture_mode: 'self_checkin' | 'qr' | 'roster';
+    default_no_show_status: 'present' | 'late' | 'absent' | 'excused';
     checkin_window_before_minutes: number;
     checkin_window_after_minutes: number;
     late_threshold_minutes: number;
@@ -29,7 +29,7 @@ type ChurchGroupSettings = {
     group_join_approval_required: boolean;
     group_max_members: number | null;
     group_leader_required: boolean;
-    group_default_meeting_frequency: "weekly" | "biweekly" | "monthly" | "none";
+    group_default_meeting_frequency: 'weekly' | 'biweekly' | 'monthly' | 'none';
 };
 
 type ChurchSettings = {
@@ -43,7 +43,7 @@ export type User = {
     id: string;
     name: string;
     email: string;
-    status: "pending" | "active" | "suspended";
+    status: 'pending' | 'active' | 'suspended';
     email_verified_at: string | null;
     is_church_owner: boolean;
     permissions: string[];

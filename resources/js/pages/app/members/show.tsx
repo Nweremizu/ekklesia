@@ -12,6 +12,7 @@ import {
 } from '@/actions/App/Http/Controllers/MemberController';
 import { DeleteMemberDialog } from '@/components/modals/delete-member-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import AppLayout from '@/layouts/app-layout';
 import { formatDuration } from '@/lib/utils';
 import type {
     MemberNoteRow,
@@ -26,7 +27,6 @@ import {
     buildMockMemberData,
     resolveMockMemberScenario,
 } from './show/mock-data';
-import AppLayout from '@/layouts/app-layout';
 
 export default function MemberShowPage({
     member,

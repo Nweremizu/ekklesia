@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Middleware\EnsureBelongsToChurchMiddleware;
 use App\Http\Middleware\EnsureChurchOwnerMiddleware;
 use App\Http\Middleware\EnsureUserIsActiveMiddleware;
 use App\Http\Middleware\HandleAppearanceMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequirePermissionMiddleware;
+use App\Jobs\ForceDeleteChurchJob;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withSchedule(function (Schedule $schedule): void {
+        $schedule->job(new ForceDeleteChurchJob)
+            ->name('churches:force-delete')
+            ->dailyAt('02:00')
+            ->withoutOverlapping()
+            ->onOneServer();
+    })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance']);
         $middleware->web(append: [

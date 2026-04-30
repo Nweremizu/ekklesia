@@ -48,14 +48,12 @@ export function DashCard({
                 containerClassName,
             )}
         >
-            <div
-                className="absolute inset-0 z-0  dash-grid"
-            />
+            <div className="dash-grid absolute inset-0 z-0" />
 
             {headerChildren ? (
                 headerChildren
             ) : (
-                <header className="flex items-center justify-between p-2 z-20">
+                <header className="z-20 flex items-center justify-between p-2">
                     <p className="text-sm font-medium tracking-widest text-muted-foreground capitalize">
                         {label}
                     </p>
@@ -68,7 +66,7 @@ export function DashCard({
             )}
             <div
                 className={cn(
-                    'flex items-end h-full w-full justify-between gap-3 rounded-xl bg-card p-4 pt-8 relative',
+                    'relative flex h-full w-full items-end justify-between gap-3 rounded-xl bg-card p-4 pt-8',
                     className,
                 )}
             >

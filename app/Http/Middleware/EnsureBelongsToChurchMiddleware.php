@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use Closure;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class EnsureBelongsToChurchMiddleware
 {
@@ -12,7 +14,6 @@ class EnsureBelongsToChurchMiddleware
     {
         // Get the authenticated user
         $user = $request->user();
-
 
         if (! $user || ! $user->church_id) {
             return redirect()->route('onboarding.church')

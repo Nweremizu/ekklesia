@@ -465,7 +465,11 @@ export function CreateGroupModal({
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={processing}>
+                        <Button
+                            id="create-group-submit"
+                            type="submit"
+                            disabled={processing}
+                        >
                             {processing ? 'Creating...' : 'Create group'}
                         </Button>
                     </DialogFooter>

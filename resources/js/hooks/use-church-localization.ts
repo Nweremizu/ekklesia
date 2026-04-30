@@ -1,11 +1,11 @@
-import { usePage } from "@inertiajs/react";
-import type { ChurchLocalization } from "@/lib/church-localization";
+import { usePage } from '@inertiajs/react';
+import type { ChurchLocalization } from '@/lib/church-localization';
 
 const FALLBACK_LOCALIZATION: ChurchLocalization = {
-    timezone: "UTC",
-    locale: "en",
-    date_format: "Y-m-d",
-    time_format: "24h",
+    timezone: 'UTC',
+    locale: 'en',
+    date_format: 'Y-m-d',
+    time_format: '24h',
 };
 
 export function useChurchLocalization(): ChurchLocalization {

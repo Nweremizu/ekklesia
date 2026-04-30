@@ -1,32 +1,32 @@
-import { useEffect, useState, type RefObject } from "react"
+import { useEffect, useState  } from 'react';
+import type {RefObject} from 'react';
 
 export function useResizeObserver<T extends HTMLElement>(
-  targetRef: RefObject<T | null>,
+    targetRef: RefObject<T | null>,
 ): ResizeObserverEntry | null {
-  const [entry, setEntry] = useState<ResizeObserverEntry | null>(null)
+    const [entry, setEntry] = useState<ResizeObserverEntry | null>(null);
 
-  useEffect(() => {
-    const element = targetRef.current
+    useEffect(() => {
+        const element = targetRef.current;
 
-    if (!element || typeof ResizeObserver === "undefined") {
-      return
-    }
+        if (!element || typeof ResizeObserver === 'undefined') {
+            return;
+        }
 
-    const observer = new ResizeObserver((entries) => {
-      const first = entries[0]
-      if (first) {
-        setEntry(first)
-      }
-    })
+        const observer = new ResizeObserver((entries) => {
+            const first = entries[0];
 
-    observer.observe(element)
+            if (first) {
+                setEntry(first);
+            }
+        });
 
-    return () => {
-      observer.disconnect()
-    }
-  }, [targetRef])
+        observer.observe(element);
 
-  return entry
+        return () => {
+            observer.disconnect();
+        };
+    }, [targetRef]);
+
+    return entry;
 }
-
-

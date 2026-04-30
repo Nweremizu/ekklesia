@@ -12,6 +12,7 @@ namespace App\Permissions;
  */
 enum PermissionGroup: string
 {
+    case FAMILIES = 'families';
     case MEMBERS = 'members';
     case GROUPS = 'groups';
     case EVENTS = 'events';
@@ -28,6 +29,7 @@ enum PermissionGroup: string
     public function label(): string
     {
         return match ($this) {
+            self::FAMILIES => 'Families',
             self::MEMBERS => 'Members',
             self::GROUPS => 'Groups & Ministries',
             self::EVENTS => 'Events',

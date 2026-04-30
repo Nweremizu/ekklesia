@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
+import Logo from '@/components/logo';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
-import Logo from '@/components/logo';
 
 export default function AuthSimpleLayout({
     children,
