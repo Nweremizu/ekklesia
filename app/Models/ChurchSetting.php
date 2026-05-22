@@ -203,6 +203,61 @@ class ChurchSetting extends Model
     /**
      * @return list<array{name:string,service_type:string,day:int,time:string,duration:int}>
      */
+    public static function defaultServiceTemplates(): array
+    {
+        return self::normalizeServiceTemplates([
+            [
+                'name' => 'Sunday Service',
+                'service_type' => 'Sunday Worship',
+                'day' => 0,
+                'time' => '09:00',
+                'duration' => 120,
+            ],
+            [
+                'name' => 'Youth Service',
+                'service_type' => 'Youth Service',
+                'day' => 5,
+                'time' => '17:00',
+                'duration' => 90,
+            ],
+            [
+                'name' => 'Prayer Meeting',
+                'service_type' => 'Prayer Meeting',
+                'day' => 3,
+                'time' => '18:00',
+                'duration' => 60,
+            ],
+            [
+                'name' => 'Bible Study',
+                'service_type' => 'Bible Study',
+                'day' => 2,
+                'time' => '18:00',
+                'duration' => 75,
+            ],
+            [
+                'name' => 'Special Service',
+                'service_type' => 'Special Service',
+                'day' => 0,
+                'time' => '10:00',
+                'duration' => 120,
+            ],
+        ]);
+    }
+
+    /**
+     * @return array{default_service_time:string,service_templates:list<array{name:string,service_type:string,day:int,time:string,duration:int}>}
+     */
+    public static function defaultServiceConfiguration(): array
+    {
+        return [
+            'default_service_time' => '1970-01-01 09:00:00',
+            'service_templates' => self::defaultServiceTemplates(),
+        ];
+    }
+
+    /**
+     * @return list<array{name:string,service_type:string,day:int,time:string,duration:int}>
+     */
     public function normalizedServiceTemplates(): array
     {
         return self::normalizeServiceTemplates($this->service_templates);

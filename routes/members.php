@@ -61,6 +61,8 @@ Route::prefix('attendance')
         Route::get('/', [AttendanceController::class, 'index'])->name('index');
         Route::post('/services', [AttendanceController::class, 'storeService'])->name('services.store');
         Route::get('/{service}', [AttendanceController::class, 'show'])->name('show');
+        Route::post('/{service}/lock-override', [AttendanceController::class, 'startLockOverride'])->name('lock-override.store');
+        Route::delete('/{service}/lock-override', [AttendanceController::class, 'clearLockOverride'])->name('lock-override.destroy');
         Route::post('/{service}/records', [AttendanceController::class, 'markBulk'])->name('records.store');
         Route::put('/{service}/records/{attendance}', [AttendanceController::class, 'update'])->name('records.update');
     });

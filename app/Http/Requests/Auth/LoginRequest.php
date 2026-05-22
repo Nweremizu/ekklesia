@@ -38,15 +38,6 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // Block non-active accounts after credential check
-        if (! Auth::user()->isActive()) {
-            Auth::logout();
-
-            throw ValidationException::withMessages([
-                'email' => 'Your account is pending approval. Please check your email.',
-            ]);
-        }
-
         RateLimiter::clear($this->throttleKey());
     }
 

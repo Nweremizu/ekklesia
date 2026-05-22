@@ -24,8 +24,8 @@ const companyLinks = [
 ];
 
 const legalLinks = [
-    { label: 'Privacy', href: '#' },
-    { label: 'Terms', href: '#' },
+    { label: 'Privacy', href: '/privacy' },
+    { label: 'Terms', href: '/terms' },
     { label: 'Security', href: '#' },
     { label: 'Status', href: '#' },
 ];
@@ -188,12 +188,21 @@ export default function LandingFooter({
                         <ul className="mt-3 space-y-2.5">
                             {legalLinks.map((link) => (
                                 <li key={link.label}>
-                                    <a
-                                        href={link.href}
-                                        className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
-                                    >
-                                        {link.label}
-                                    </a>
+                                    {link.href.startsWith('/') ? (
+                                        <Link
+                                            href={link.href}
+                                            className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
+                                        >
+                                            {link.label}
+                                        </Link>
+                                    ) : (
+                                        <a
+                                            href={link.href}
+                                            className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
+                                        >
+                                            {link.label}
+                                        </a>
+                                    )}
                                 </li>
                             ))}
                         </ul>

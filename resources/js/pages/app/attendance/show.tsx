@@ -167,6 +167,7 @@ export default function AttendanceShowPage({
                     summary={summary}
                     pendingChanges={pendingChanges}
                     canMark={can.mark}
+                    canOverrideLock={can.override_lock}
                     processing={isSaving}
                     onSave={handleSave}
                     onReset={handleReset}

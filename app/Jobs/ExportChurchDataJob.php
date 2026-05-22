@@ -186,13 +186,14 @@ class ExportChurchDataJob implements ShouldQueue
             return $csvRelativePath;
         }
 
-        fputcsv($handle, $columns);
+        fputcsv($handle, $columns, escape: '\\');
 
         foreach ($rows as $row) {
             fputcsv($handle, array_map(
                 static fn (string $column): mixed => $row[$column] ?? null,
                 $columns,
-            ));
+            ),
+                escape: '\\');
         }
 
         fclose($handle);

@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import type { AppVariant } from '@/types';
+import CookieConsent from '@/components/ui/CookieConsent';
 
 type Props = {
     children: ReactNode;
@@ -22,6 +23,8 @@ export function AppShell({ children, variant = 'sidebar' }: Props) {
             <SidebarProvider defaultOpen={isOpen} className="relative h-svh">
                 {children}
             </SidebarProvider>
+
+            <CookieConsent />
         </div>
     );
 }

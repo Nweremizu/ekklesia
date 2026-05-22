@@ -39,6 +39,9 @@ const config: ChartConfig = {
 
 export function AttendanceChart({ data, meta, className }: Props) {
     const [reloading, setReloading] = useState(false);
+    const [pendingGranularity, setPendingGranularity] =
+        useState<AttendanceTrendGranularity | null>(null);
+    const selectedGranularity = pendingGranularity ?? meta.granularity;
 
     const enriched = useMemo(() => {
         if (data.length === 0) {
@@ -80,10 +83,11 @@ export function AttendanceChart({ data, meta, className }: Props) {
             : 0;
 
     const handleGranularityChange = (next: AttendanceTrendGranularity) => {
-        if (next === meta.granularity || reloading) {
+        if (next === selectedGranularity || reloading) {
             return;
         }
 
+        setPendingGranularity(next);
         setReloading(true);
         router.reload({
             only: ['attendanceTrend', 'attendanceTrendMeta'],
@@ -92,7 +96,11 @@ export function AttendanceChart({ data, meta, className }: Props) {
                 trend_count: DEFAULT_COUNT[next],
                 service_type: meta.service_type ?? '',
             },
-            onFinish: () => setReloading(false),
+            onError: () => setPendingGranularity(null),
+            onFinish: () => {
+                setReloading(false);
+                setPendingGranularity(null);
+            },
         });
     };
 
@@ -119,7 +127,7 @@ export function AttendanceChart({ data, meta, className }: Props) {
 
                     <div className="flex items-center gap-2">
                         <GranularityToggle
-                            value={meta.granularity}
+                            value={selectedGranularity}
                             onChange={handleGranularityChange}
                             disabled={reloading}
                         />
@@ -338,8 +346,10 @@ function GranularityToggle({
             {options.map((o) => (
                 <button
                     key={o.key}
+                    type="button"
                     role="tab"
                     aria-selected={value === o.key}
+                    disabled={disabled}
                     onClick={() => onChange(o.key)}
                     className={cn(
                         'rounded-[5px] px-2.5 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',

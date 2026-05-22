@@ -109,15 +109,27 @@ class FamilyController extends Controller
         $family->load([
             'head:id,first_name,last_name,email,phone',
             'archivedBy:id,name',
-            'members:id,family_id,first_name,last_name,email,phone,membership_status,membership_type,date_of_birth,joined_at',
-        ]);
+            'members' => fn ($query) => $query
+                ->select([
+                    'id',
+                    'family_id',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'phone',
+                    'membership_status',
+                    'membership_type',
+                    'date_of_birth',
+                    'joined_at',
+                ])
+                ->orderBy('last_name')
+                ->orderBy('first_name'),
+        ])->loadCount('members');
 
-        $members = $family->members()
-            ->orderBy('last_name')
-            ->orderBy('first_name')
-            ->get();
+        $members = $family->members;
 
         $availableMembers = Member::query()
+            ->with('family:id,name')
             ->where('id', '!=', $family->head_id)
             ->where(function ($query) use ($family): void {
                 $query
@@ -138,16 +150,8 @@ class FamilyController extends Controller
                 'membership_status',
             ]);
 
-        $familyNameById = Family::query()
-            ->whereIn('id', $availableMembers->pluck('family_id')->filter()->unique()->values()->all())
-            ->pluck('name', 'id');
-
         return Inertia::render('app/families/show', [
-            'family' => $this->familyDetailsPayload(
-                $family
-                    ->fresh(['head:id,first_name,last_name,email,phone', 'archivedBy:id,name'])
-                    ->loadCount('members'),
-            ),
+            'family' => $this->familyDetailsPayload($family),
             'members' => $members->map(fn (Member $member): array => $this->familyMemberPayload($member, $family))->values()->all(),
             'available_members' => $availableMembers->map(fn (Member $member): array => [
                 'id' => $member->id,
@@ -157,7 +161,7 @@ class FamilyController extends Controller
                 'membership_status' => $member->membership_status?->value,
                 'current_family' => $member->family_id ? [
                     'id' => $member->family_id,
-                    'name' => $familyNameById[$member->family_id] ?? 'Current family',
+                    'name' => $member->family?->name ?? 'Current family',
                 ] : null,
             ])->values()->all(),
             'head_options' => $members->map(fn (Member $member): array => [
@@ -247,7 +251,7 @@ class FamilyController extends Controller
             return back()->with('error', 'Archived families cannot accept new members.');
         }
 
-        $settings = $request->user()?->church?->setting()->firstOrCreate([]);
+        $settings = $request->user()?->church?->resolveSetting();
         $validated = $request->validated();
 
         $member = Member::query()->create([
@@ -462,7 +466,7 @@ class FamilyController extends Controller
     private function familyFormPayload(Request $request): array
     {
         $church = $request->user()?->church;
-        $setting = $church?->setting()->firstOrCreate([]);
+        $setting = $church?->resolveSetting();
 
         return [
             'localization' => [

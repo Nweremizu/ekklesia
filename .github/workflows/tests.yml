@@ -52,5 +52,8 @@ jobs:
       - name: Build Assets
         run: npm run build
 
+      - name: Browser Smoke Tests
+        run: php artisan test tests/Browser/Auth/SmokeBrowserTest.php --compact
+
       - name: Tests
         run: ./vendor/bin/pest

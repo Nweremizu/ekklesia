@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use App\Mail\InvitationMail;
+use App\Models\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 uses(RefreshDatabase::class);
 
 test('sending an invitation delivers a branded html and plain-text email', function () {
     Mail::fake();
+    Log::spy();
 
     $inviter = createChurchUser([
         'name' => 'Pastor Ada',
@@ -40,8 +43,12 @@ test('sending an invitation delivers a branded html and plain-text email', funct
         ->assertSessionHas('success', 'Invitation sent successfully.');
 
     $expectedLogoUrl = url((string) $church->fresh()->logo_url);
+    $invitation = Invitation::query()
+        ->where('church_id', $church->id)
+        ->where('email', 'new.member@example.test')
+        ->firstOrFail();
 
-    Mail::assertSent(InvitationMail::class, function (InvitationMail $mail) use ($expectedLogoUrl): bool {
+    Mail::assertQueued(InvitationMail::class, function (InvitationMail $mail) use ($expectedLogoUrl): bool {
         $html = $mail->render();
 
         expect($html)->not->toContain('invited you to create your account and connect');
@@ -59,4 +66,13 @@ test('sending an invitation delivers a branded html and plain-text email', funct
 
         return true;
     });
+
+    Log::shouldHaveReceived('info')
+        ->once()
+        ->withArgs(fn (string $message, array $context): bool => $message === 'Queued invitation email.'
+            && $context['invitation_id'] === $invitation->id
+            && $context['church_id'] === $church->id
+            && $context['invited_by'] === $inviter->id
+            && $context['email'] === 'new.member@example.test'
+            && $context['mode'] === 'single');
 });

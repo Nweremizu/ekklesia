@@ -27,8 +27,13 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, HasUuids, Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'password',
-        'church_id', 'role_id', 'invited_by', 'status',
+        'name',
+        'email',
+        'password',
+        'church_id',
+        'role_id',
+        'invited_by',
+        'status',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -88,6 +93,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isOwnerOf(Church $church): bool
     {
         return $church->owner_id === $this->id;
+    }
+
+    public function hasStartedOnboarding(): bool
+    {
+        return $this->church_id !== null;
     }
 
     public function isChurchOwner(): bool

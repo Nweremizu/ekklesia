@@ -136,7 +136,6 @@ class OrganizationDataSeeder
 
             $groups = $this->createGroups(
                 $church,
-                $owner,
                 $allMembers,
                 $config['group_count'],
                 $faker,
@@ -154,7 +153,6 @@ class OrganizationDataSeeder
                 $owner,
                 $services,
                 $allMembers,
-                $faker,
             );
 
             $noteCount = $this->createMemberNotes(
@@ -552,7 +550,7 @@ class OrganizationDataSeeder
             $family = $families[random_int(0, max(0, $families->count() - 1))];
             $isMinor = $faker->boolean(18);
             $lastName = $faker->lastName();
-            $status = $this->randomMembershipStatus($faker);
+            $status = $this->randomMembershipStatus();
             $type = $isMinor
                 ? MembershipType::Child
                 : $this->randomMembershipType($faker);
@@ -660,7 +658,6 @@ class OrganizationDataSeeder
      */
     private function createGroups(
         Church $church,
-        User $owner,
         Collection $members,
         int $count,
         Generator $faker,
@@ -734,18 +731,16 @@ class OrganizationDataSeeder
                     ->values();
             }
 
-            $rows = $groupMembers->map(function (Member $member) use ($group, $leader, $faker): array {
-                return [
-                    'id' => (string) Str::uuid(),
-                    'group_id' => $group->id,
-                    'member_id' => $member->id,
-                    'role' => $leader && $member->id === $leader->id ? 'leader' : 'member',
-                    'joined_at' => $faker->dateTimeBetween('-3 years', 'now')->format('Y-m-d'),
-                    'left_at' => null,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            })->all();
+            $rows = $groupMembers->map(fn (Member $member): array => [
+                'id' => (string) Str::uuid(),
+                'group_id' => $group->id,
+                'member_id' => $member->id,
+                'role' => $leader && $member->id === $leader->id ? 'leader' : 'member',
+                'joined_at' => $faker->dateTimeBetween('-3 years', 'now')->format('Y-m-d'),
+                'left_at' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ])->all();
 
             if ($rows !== []) {
                 DB::table('group_member')->insert($rows);
@@ -798,7 +793,6 @@ class OrganizationDataSeeder
         User $owner,
         Collection $services,
         Collection $members,
-        Generator $faker,
     ): int {
         $activeMembers = $members
             ->filter(fn (Member $member): bool => $member->membership_status === MembershipStatus::Active)
@@ -810,7 +804,7 @@ class OrganizationDataSeeder
 
         $count = 0;
 
-        $services->each(function (Service $service) use ($church, $owner, $activeMembers, $faker, &$count): void {
+        $services->each(function (Service $service) use ($church, $owner, $activeMembers, &$count): void {
             $attendanceTarget = max(
                 1,
                 (int) floor($activeMembers->count() * random_int(55, 90) / 100),
@@ -819,18 +813,16 @@ class OrganizationDataSeeder
             $rows = $activeMembers
                 ->shuffle()
                 ->take($attendanceTarget)
-                ->map(function (Member $member) use ($church, $service, $owner, $faker): array {
-                    return [
-                        'id' => (string) Str::uuid(),
-                        'church_id' => $church->id,
-                        'service_id' => $service->id,
-                        'member_id' => $member->id,
-                        'status' => $this->randomAttendanceStatus($faker)->value,
-                        'marked_by' => $owner->id,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                })
+                ->map(fn (Member $member): array => [
+                    'id' => (string) Str::uuid(),
+                    'church_id' => $church->id,
+                    'service_id' => $service->id,
+                    'member_id' => $member->id,
+                    'status' => $this->randomAttendanceStatus()->value,
+                    'marked_by' => $owner->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ])
                 ->all();
 
             if ($rows !== []) {
@@ -925,7 +917,7 @@ class OrganizationDataSeeder
         return $invitations;
     }
 
-    private function randomMembershipStatus(Generator $faker): MembershipStatus
+    private function randomMembershipStatus(): MembershipStatus
     {
         return match (random_int(1, 100)) {
             1, 2, 3, 4, 5 => MembershipStatus::Inactive,
@@ -947,7 +939,7 @@ class OrganizationDataSeeder
         ]);
     }
 
-    private function randomAttendanceStatus(Generator $faker): AttendanceStatus
+    private function randomAttendanceStatus(): AttendanceStatus
     {
         return match (random_int(1, 100)) {
             1, 2, 3, 4, 5, 6 => AttendanceStatus::ABSENT,

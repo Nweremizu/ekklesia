@@ -1,10 +1,12 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
+import { useEffect } from 'react';
 
 import { send } from '@/actions/App/Http/Controllers/Auth/EmailVerificationController';
 import { destroy } from '@/actions/App/Http/Controllers/Auth/LoginController';
 import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/auth-layout';
+import { toast } from 'sonner';
 
 type SharedProps = {
     status?: string;
@@ -13,6 +15,15 @@ type SharedProps = {
 export default function VerifyEmail() {
     const { status } = usePage<SharedProps>().props;
     const { post, processing } = useForm({});
+
+    useEffect(() => {
+        if (status === 'verification-link-failed') {
+            toast.error('Failed to send verification email', {
+                description:
+                    'Please try again. If the issue persists, contact support.',
+            });
+        }
+    }, [status]);
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

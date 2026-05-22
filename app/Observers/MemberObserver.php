@@ -37,11 +37,14 @@ class MemberObserver
      */
     private function cleanupGroupMemberships(Member $member): void
     {
-        // 1. Mark them as left in all active groups
-        $member->groups()->updateExistingPivot(
-            $member->groups->pluck('id')->all(),
-            ['left_at' => now()->toDateString()]
-        );
+        $activeGroupIds = $member->groups()->pluck('groups.id')->all();
+
+        if ($activeGroupIds !== []) {
+            $member->groups()->updateExistingPivot(
+                $activeGroupIds,
+                ['left_at' => now()->toDateString()]
+            );
+        }
 
         // 2. Remove them as leader of any group
         Group::query()

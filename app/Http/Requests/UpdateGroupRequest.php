@@ -103,7 +103,7 @@ class UpdateGroupRequest extends FormRequest
             return null;
         }
 
-        $this->cachedChurchSetting = $church->setting()->firstOrCreate([]);
+        $this->cachedChurchSetting = $church->resolveSetting();
 
         return $this->cachedChurchSetting;
     }

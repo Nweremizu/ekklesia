@@ -7,13 +7,17 @@ use App\Http\Middleware\EnsureChurchOwnerMiddleware;
 use App\Http\Middleware\EnsureUserIsActiveMiddleware;
 use App\Http\Middleware\HandleAppearanceMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RateLimitImportsMiddleware;
 use App\Http\Middleware\RequirePermissionMiddleware;
+use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Http\Middleware\ValidateUploadMiddleware;
 use App\Jobs\ForceDeleteChurchJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,8 +33,15 @@ return Application::configure(basePath: dirname(__DIR__))
             ->onOneServer();
     })
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR |
+            Request::HEADER_X_FORWARDED_HOST |
+            Request::HEADER_X_FORWARDED_PORT |
+            Request::HEADER_X_FORWARDED_PROTO |
+            Request::HEADER_X_FORWARDED_AWS_ELB);
+
         $middleware->encryptCookies(except: ['appearance']);
         $middleware->web(append: [
+            SecurityHeadersMiddleware::class,
             HandleAppearanceMiddleware::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -41,6 +52,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'has.church' => EnsureBelongsToChurchMiddleware::class,
             'church.owner' => EnsureChurchOwnerMiddleware::class,
             'permission' => RequirePermissionMiddleware::class,
+            'validate.upload' => ValidateUploadMiddleware::class,
+            'rate.imports' => RateLimitImportsMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -59,6 +59,10 @@ The current product surface includes public marketing pages, a protected dashboa
 - Composer
 - Node.js + npm
 
+### Production / Runtime Notes
+
+See `docs/deployment-requirements.md` for required runtime services and recommended deploy steps (migrations, queue workers, session store, object storage, and monitoring).
+
 ### One-command setup
 
 ```bash

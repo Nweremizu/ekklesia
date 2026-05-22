@@ -2,19 +2,19 @@
   "version": 1,
   "skills": {
     "adapt": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "44722c0ec8698cc0b57b7e1813e4e4c18db22a8015b243c03d06c1c7a02606e0"
+      "computedHash": "8d15cceb7e667ea6c66b82b6c1d8712c20ce1050d8aae92ff30da65e61e1052c"
     },
     "animate": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "49ccc3eccb47ab302fc5de3ef9f772dcdee1cab03c548012eb2998255a23171b"
+      "computedHash": "7a1557228f8969fc064823702d55e53c9af349e9ba3f8d2064216d5ad3bf765a"
     },
     "audit": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "11a982752a0ae87f06de0385c88df8f33b0f0a21dba2d9b4e119f78d1167fa4b"
+      "computedHash": "639a368512cc68c2babdf4bb9d9fcafcdd07a0aba96db89bf3330b72a412050f"
     },
     "bolder": {
       "source": "pbakaus/impeccable",
@@ -22,24 +22,24 @@
       "computedHash": "a543474e4ded36d5991abb2db6b50021442a23096144ef55622b27113c41c625"
     },
     "clarify": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "22918eb15984e524bcd1db4f871cff9ab541b38c55979f725d12adf56abd2f36"
+      "computedHash": "7cd8a4de68bae6fd80a6eccbe33ee5f95e90e70805e3a358f61ce4ca267c29ce"
     },
     "colorize": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "7b14119c07e6c11698329018440b907ed3b99e15605309adfe2c2df0e42d9c82"
+      "computedHash": "00a245131957929a23a9e5a2b67cc12df51ed901eee2d4f52abd5623d5b648ad"
     },
     "critique": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "659e79835cc453341b5de302d9f91fa1e372d1de840ad0f4faabcc6138f80f4e"
+      "computedHash": "e8f8d3e8d0af37dfccbefebd40b6d35723eb0a0e8c12cc5d5b62f85d6aa01b86"
     },
     "delight": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "65fd05ea4b4739db288f19b82cfd5ca7db72d3dfacc65b7ef4d58ec55f211d9f"
+      "computedHash": "fa385f639b1af68a93bced9415a42486c752efa5c38e175e2656b786a6e77bc0"
     },
     "design-taste-frontend": {
       "source": "Leonxlnx/taste-skill",
@@ -47,14 +47,19 @@
       "computedHash": "d823593e24d7493ab740db8f082cbe3b148ed29af9e804d11f5302ad79e4b96d"
     },
     "distill": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "15645c6dccfebd541e5a7934fc0741a12c951ee306d61454708ae1f75c99d10e"
+      "computedHash": "f9ef305bc24ec83dfb64bd8c63a948ac59c4fa0dafe4455565ad61baa2d355e3"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skill",
       "sourceType": "github",
       "computedHash": "ac3fc5b4e206488ffc408a2806f829bb2e5eaf518fded09be34790685c2b3a0d"
+    },
+    "extract": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "b0393b1b5341adfe08d617f01715843ac66a76b05bfd8458626b5b8924d864d3"
     },
     "full-output-enforcement": {
       "source": "Leonxlnx/taste-skill",
@@ -65,6 +70,16 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github",
       "computedHash": "7bd1bfdda0e51016ca222693401a65fc0dd9bf9487e0bd5b1740ba510f6f963a"
+    },
+    "harden": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "8aec3ed19ae0fd473701750bc10dc2917c767ab84b5ae3aeb246aef83993e0e0"
+    },
+    "heuristic": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "7ae84abfd62443077f929cba086429d6d84fc157cd7f863832eb902f3bfe2905"
     },
     "high-end-visual-design": {
       "source": "Leonxlnx/taste-skill",
@@ -122,9 +137,9 @@
       "computedHash": "47eced3e960a2c961d3cbee11fa1216264f589344b586a5cbd03967cd6b9c54b"
     },
     "shape": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "45e5bb82c573fb95a86ef86f358d744575f0abe35e57d9e10143cf8d16a1aa2d"
+      "computedHash": "6d7367e69988b90822ba52ae3934d960c360514f2a240e974aeda97f78a69e92"
     },
     "stitch-design-taste": {
       "source": "Leonxlnx/taste-skill",
@@ -132,9 +147,40 @@
       "computedHash": "acf2921a7e50c06e637f072ba52e36a994cbb44ecbe6e31435bc113b894f5499"
     },
     "typeset": {
-      "source": "pbakaus/impeccable",
+      "source": "educlopez/ui-craft",
       "sourceType": "github",
-      "computedHash": "26f31a4cbe25cbe70a3bc95ce4f229767bf1dce2f59e049fadde13fc56bfc815"
+      "computedHash": "978e3c075300d206ce870dbe837e1b816effaed063ed1bbceec9db9a299d268d"
+    },
+    "ui-craft": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "aa947524094591e6f7c23e7104aae0e93dd574da18c56f1541b6b087f6d56f67"
+    },
+    "ui-craft-dense-dashboard": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "4c9cd6b1017a2a0e478e4102ec829dc11b8ac2f71ddb00a266ebb79de0757690"
+    },
+    "ui-craft-editorial": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "de497ab90e3169a6fa650f769bc1a59171a3ca3c2c848056a9710bd34146daa5"
+    },
+    "ui-craft-minimal": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "4609195a2d0b0b246d18279152fce7ccac5d64d9b263552c8d56750d17176036"
+    },
+    "unhappy": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "computedHash": "3773100ab2a97e50451012e2fccc0778aacafdedecfd1e56b54ccad066477897"
+    },
+    "use-railway": {
+      "source": "railwayapp/railway-skills",
+      "sourceType": "github",
+      "skillPath": "plugins/railway/skills/use-railway/SKILL.md",
+      "computedHash": "276b1889ce15a894d12d0c6d9aa434aea228a41b5565c69f2b214871b540f063"
     }
   }
 }

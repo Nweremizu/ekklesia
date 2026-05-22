@@ -35,7 +35,7 @@ class MembershipSettingsController extends Controller
         $church = $request->user()->church;
         Gate::authorize('view', $church);
 
-        $setting = $church->setting()->firstOrCreate([]);
+        $setting = $church->resolveSetting();
 
         return Inertia::render('app/settings/membership/edit', [
             'membership' => $setting->only([

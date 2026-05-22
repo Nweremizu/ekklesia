@@ -1,38 +1,36 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { Mail01Icon, MailAdd01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Head, router, useForm } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import { Head, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
     accept as acceptInvitation,
     resend as resendInvitation,
-    store as storeInvitation,
 } from '@/actions/App/Http/Controllers/InvitationController';
 import {
     deactivate as deactivateTeamUser,
     updateRole as updateTeamUserRole,
 } from '@/actions/App/Http/Controllers/TeamController';
-import { InviteTeamMemberDialog } from '@/components/team/invite-team-member-dialog';
+import { BulkInviteDrawer } from '@/components/team/bulk-invite-drawer';
 import { PendingInvitationsSection } from '@/components/team/pending-invitations-section';
 import { TeamMembersSection } from '@/components/team/team-members-section';
 import { TeamOverview } from '@/components/team/team-overview';
 import type {
-    InviteFormData,
     TeamPageProps as PageProps,
     TeamUser,
 } from '@/components/team/types';
 import { Button } from '@/components/ui/button';
+import { useChurchLocalization } from '@/hooks/use-church-localization';
 import AppLayout from '@/layouts/app-layout';
 
 export default function TeamPage({
     users,
     pendingInvitations,
     roleOptions,
-    memberInviteOptions,
     defaultInviteRoleId,
     currentUserId,
+    inviteMeta,
     can,
 }: PageProps) {
     const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -40,12 +38,7 @@ export default function TeamPage({
     const [roleDraftByUserId, setRoleDraftByUserId] = useState<
         Record<string, string>
     >({});
-
-    const inviteForm = useForm<InviteFormData>({
-        email: '',
-        role_id: defaultInviteRoleId ?? '',
-        note: '',
-    });
+    const localization = useChurchLocalization();
 
     useEffect(() => {
         setRoleDraftByUserId(
@@ -56,38 +49,6 @@ export default function TeamPage({
             }, {}),
         );
     }, [users]);
-
-    const dateTimeFormatter = useMemo(
-        () =>
-            new Intl.DateTimeFormat(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-            }),
-        [],
-    );
-
-    const submitInvite = (event: FormEvent) => {
-        event.preventDefault();
-
-        inviteForm.transform((data) => ({
-            ...data,
-            role_id: data.role_id || null,
-            note: data.note.trim() || null,
-        }));
-
-        inviteForm.post(storeInvitation.url(), {
-            preserveScroll: true,
-            onSuccess: () => {
-                toast.success('Invitation sent.');
-                setIsInviteOpen(false);
-                inviteForm.reset();
-                inviteForm.setData('role_id', defaultInviteRoleId ?? '');
-            },
-            onError: () => {
-                toast.error('Could not send invitation. Check the form.');
-            },
-        });
-    };
 
     const saveRole = (user: TeamUser) => {
         const roleId = roleDraftByUserId[user.id] ?? '';
@@ -177,6 +138,15 @@ export default function TeamPage({
         }
     };
 
+    const refreshPendingInvitations = () => {
+        toast.success('Invitation batch processed.');
+        setIsInvitationsOpen(true);
+
+        router.reload({
+            only: ['pendingInvitations'],
+        });
+    };
+
     return (
         <>
             <Head title="Team" />
@@ -215,7 +185,7 @@ export default function TeamPage({
                                     className="size-5"
                                     aria-hidden
                                 />
-                                Invite team member
+                                Invite team members
                             </Button>
                         )}
                     </div>
@@ -237,7 +207,7 @@ export default function TeamPage({
                         canUpdate={can.update}
                         canDeactivate={can.deactivate}
                         currentUserId={currentUserId}
-                        dateTimeFormatter={dateTimeFormatter}
+                        localization={localization}
                         onRoleChange={(userId, roleId) =>
                             setRoleDraftByUserId((current) => ({
                                 ...current,
@@ -252,7 +222,7 @@ export default function TeamPage({
                         pendingInvitations={pendingInvitations}
                         isOpen={isInvitationsOpen}
                         canResend={can.resend}
-                        dateTimeFormatter={dateTimeFormatter}
+                        localization={localization}
                         onOpenChange={setIsInvitationsOpen}
                         onResendInvite={resendInvite}
                         onCopyInviteLink={copyInviteLink}
@@ -260,19 +230,13 @@ export default function TeamPage({
                 </div>
             </div>
 
-            <InviteTeamMemberDialog
+            <BulkInviteDrawer
                 open={isInviteOpen}
-                form={inviteForm}
                 roleOptions={roleOptions}
-                memberInviteOptions={memberInviteOptions}
-                onOpenChange={(open) => {
-                    setIsInviteOpen(open);
-
-                    if (!open) {
-                        inviteForm.clearErrors();
-                    }
-                }}
-                onSubmit={submitInvite}
+                defaultInviteRoleId={defaultInviteRoleId}
+                inviteMeta={inviteMeta}
+                onOpenChange={setIsInviteOpen}
+                onInvitationsUpdated={refreshPendingInvitations}
             />
         </>
     );

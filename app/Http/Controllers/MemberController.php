@@ -33,6 +33,24 @@ class MemberController extends Controller
         $settings = $this->settingsPayload($request);
 
         $members = Member::query()
+            ->select([
+                'id',
+                'member_number',
+                'first_name',
+                'last_name',
+                'middle_name',
+                'gender',
+                'email',
+                'phone',
+                'city',
+                'state',
+                'membership_status',
+                'membership_type',
+                'joined_at',
+                'profile_photo_path',
+                'date_of_birth',
+                'family_id',
+            ])
             ->filter($filters)
             ->orderBy('last_name')
             ->orderBy('first_name')
@@ -144,7 +162,8 @@ class MemberController extends Controller
                 'Type',
                 'Joined At',
                 'Created At',
-            ]);
+            ],
+                escape: '\\');
 
             foreach ($members as $member) {
                 fputcsv($stream, [
@@ -157,7 +176,8 @@ class MemberController extends Controller
                     $member->membership_type?->value,
                     $member->joined_at?->toDateString(),
                     $member->created_at?->toDateTimeString(),
-                ]);
+                ],
+                    escape: '\\');
             }
 
             fclose($stream);
@@ -430,17 +450,27 @@ class MemberController extends Controller
     {
         $monthStart = CarbonImmutable::now($this->churchTimezone($request))->startOfMonth();
 
+        $stats = Member::query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw(
+                'SUM(CASE WHEN membership_status = ? THEN 1 ELSE 0 END) as active',
+                [MembershipStatus::Active->value],
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN membership_status = ? THEN 1 ELSE 0 END) as visitors',
+                [MembershipStatus::Visitor->value],
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as new_this_month',
+                [$monthStart],
+            )
+            ->first();
+
         return [
-            'total' => Member::query()->count(),
-            'active' => Member::query()
-                ->where('membership_status', MembershipStatus::Active)
-                ->count(),
-            'visitors' => Member::query()
-                ->where('membership_status', MembershipStatus::Visitor)
-                ->count(),
-            'new_this_month' => Member::query()
-                ->where('created_at', '>=', $monthStart)
-                ->count(),
+            'total' => (int) ($stats?->total ?? 0),
+            'active' => (int) ($stats?->active ?? 0),
+            'visitors' => (int) ($stats?->visitors ?? 0),
+            'new_this_month' => (int) ($stats?->new_this_month ?? 0),
         ];
     }
 
@@ -450,7 +480,7 @@ class MemberController extends Controller
     private function settingsPayload(Request $request): array
     {
         $church = $request->user()?->church;
-        $setting = $church?->setting()->firstOrCreate([]);
+        $setting = $church?->resolveSetting();
 
         return [
             'membership' => [

@@ -1,7 +1,22 @@
 import type { ChurchLocalization } from '@/lib/church-localization';
 import type { ServiceTemplate } from '@/types/settings';
 
-export interface Service {
+export type AttendanceLockState = 'open' | 'warning' | 'locked' | 'override';
+
+export interface AttendanceLockMeta {
+    is_locked: boolean;
+    lock_state: AttendanceLockState;
+    attendance_lock_at: string;
+    attendance_lock_override_until: string | null;
+    attendance_lock_override_reason: string | null;
+    service_timezone: string;
+    override_actor: {
+        id: string;
+        name: string;
+    } | null;
+}
+
+export interface Service extends AttendanceLockMeta {
     id: string;
     name: string;
     service_type: string;

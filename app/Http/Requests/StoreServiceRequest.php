@@ -9,6 +9,7 @@ use App\Models\Service;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
+use Throwable;
 
 class StoreServiceRequest extends FormRequest
 {
@@ -27,6 +28,9 @@ class StoreServiceRequest extends FormRequest
     {
         $name = $this->input('name');
         $serviceType = $this->input('service_type');
+        $church = $this->user()?->church;
+        $setting = $this->churchSetting();
+        $timezone = $church?->timezone ?? config('app.timezone', 'UTC');
 
         if (is_string($name)) {
             $this->merge(['name' => trim($name)]);
@@ -37,12 +41,17 @@ class StoreServiceRequest extends FormRequest
         }
 
         if ($this->filled('service_date')) {
+            $normalizedServiceDate = $this->normalizeServiceDate(
+                (string) $this->input('service_date'),
+                $timezone,
+            );
+
+            if ($normalizedServiceDate !== null) {
+                $this->merge(['service_date' => $normalizedServiceDate]);
+            }
+
             return;
         }
-
-        $church = $this->user()?->church;
-        $setting = $this->churchSetting();
-        $timezone = $church?->timezone ?? config('app.timezone', 'UTC');
 
         $serviceDate = CarbonImmutable::now($timezone);
         $defaultServiceTime = $setting?->default_service_time?->format('H:i');
@@ -56,7 +65,7 @@ class StoreServiceRequest extends FormRequest
         }
 
         $this->merge([
-            'service_date' => $serviceDate->toDateTimeString(),
+            'service_date' => $serviceDate->setTimezone('UTC')->toDateTimeString(),
         ]);
     }
 
@@ -81,8 +90,25 @@ class StoreServiceRequest extends FormRequest
             return null;
         }
 
-        $this->cachedChurchSetting = $church->setting()->firstOrCreate([]);
+        $this->cachedChurchSetting = $church->resolveSetting();
 
         return $this->cachedChurchSetting;
+    }
+
+    private function normalizeServiceDate(string $value, string $timezone): ?string
+    {
+        $trimmedValue = trim($value);
+
+        if ($trimmedValue === '') {
+            return null;
+        }
+
+        try {
+            return CarbonImmutable::parse($trimmedValue, $timezone)
+                ->setTimezone('UTC')
+                ->toDateTimeString();
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

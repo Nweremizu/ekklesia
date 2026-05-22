@@ -1,6 +1,12 @@
+import type { ChurchLocalization } from '@/lib/church-localization';
+import {
+    formatChurchDate,
+    formatChurchTime,
+} from '@/lib/church-localization';
+
 export function formatDateTime(
     value: string | null,
-    formatter: Intl.DateTimeFormat,
+    localization: ChurchLocalization,
 ): string {
     if (!value) {
         return '-';
@@ -12,5 +18,8 @@ export function formatDateTime(
         return '-';
     }
 
-    return formatter.format(parsed);
+    return `${formatChurchDate(parsed, localization)} ${formatChurchTime(
+        parsed,
+        localization,
+    )}`;
 }

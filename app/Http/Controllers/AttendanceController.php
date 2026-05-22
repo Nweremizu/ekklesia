@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\MembershipStatus;
+use App\Http\Requests\AttendanceLockOverrideRequest;
 use App\Http\Requests\MarkBulkAttendanceRequest;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\UpdateAttendanceRequest;
@@ -15,16 +16,20 @@ use App\Models\Group;
 use App\Models\Member;
 use App\Models\Service;
 use App\Permissions\Permission;
+use App\Services\Attendance\AttendanceLockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AttendanceController extends Controller
 {
     private const int ROSTER_MEMBER_LIMIT = 1000;
+
+    public function __construct(private readonly AttendanceLockService $attendanceLockService) {}
 
     public function index(Request $request): Response
     {
@@ -34,12 +39,26 @@ class AttendanceController extends Controller
         $settings = $this->attendanceSettings($request);
 
         $services = Service::query()
+            ->select([
+                'id',
+                'church_id',
+                'name',
+                'service_type',
+                'service_date',
+                'service_timezone',
+                'attendance_lock_at',
+                'attendance_lock_override_until',
+                'attendance_lock_override_by',
+                'attendance_lock_override_reason',
+            ])
+            ->with(['attendanceLockOverrideBy:id,name'])
             ->withCount([
                 'attendances as present_count' => fn ($q) => $q->whereIn('status', ['present', 'late']),
             ])
             ->orderByDesc('service_date')
             ->limit(100)
-            ->get();
+            ->get()
+            ->map(fn (Service $service): array => $this->servicePayload($service));
 
         return Inertia::render('app/attendance', [
             'services' => $services,
@@ -56,6 +75,10 @@ class AttendanceController extends Controller
 
         $user = $request->user();
         $settings = $this->attendanceSettings($request);
+        $service->loadMissing([
+            'church:id,owner_id,timezone',
+            'attendanceLockOverrideBy:id,name',
+        ]);
 
         $members = Member::query()
             ->select([
@@ -91,9 +114,17 @@ class AttendanceController extends Controller
 
         $groups = Group::query()->select(['id', 'name'])->get();
         $families = Family::query()->select(['id', 'name'])->get();
+        $lockPayload = $this->attendanceLockService->payload($service);
+        $canMark = ($user?->can('mark', $service) ?? false)
+            && ! $lockPayload['is_locked'];
+        $canOverrideLock = $this->attendanceLockService->canOverride($user, $service)
+            && (
+                $lockPayload['is_locked']
+                || $lockPayload['lock_state'] === 'override'
+            );
 
         return Inertia::render('app/attendance/show', [
-            'service' => $service,
+            'service' => $this->servicePayload($service),
             'members' => $members,
             'attendances' => $attendances,
             'groups' => $groups,
@@ -105,8 +136,10 @@ class AttendanceController extends Controller
                 'absent' => $members->count() - $attendances->filter(fn ($a) => in_array($a->status->value, ['present', 'late']))->count(),
             ],
             'can' => [
-                'mark' => $user?->can('mark', $service) ?? false,
-                'update' => $user?->hasPermission(Permission::ATTENDANCE_UPDATE) ?? false,
+                'mark' => $canMark,
+                'update' => ($user?->hasPermission(Permission::ATTENDANCE_UPDATE) ?? false)
+                    && ! $lockPayload['is_locked'],
+                'override_lock' => $canOverrideLock,
             ],
         ]);
     }
@@ -124,6 +157,8 @@ class AttendanceController extends Controller
 
     public function markBulk(MarkBulkAttendanceRequest $request, Service $service): RedirectResponse
     {
+        $this->ensureAttendanceEditable($service, $request);
+
         DB::transaction(function () use ($request, $service) {
             foreach ($request->validated('records') as $record) {
                 $status = $record['status'] ?? null;
@@ -160,9 +195,42 @@ class AttendanceController extends Controller
             abort(404);
         }
 
+        $this->ensureAttendanceEditable($service, $request);
+
         $attendance->update($request->validated());
 
         return back();
+    }
+
+    public function startLockOverride(AttendanceLockOverrideRequest $request, Service $service): RedirectResponse
+    {
+        $service->loadMissing('church:id,owner_id,timezone');
+
+        if (! $this->attendanceLockService->canOverride($request->user(), $service)) {
+            abort(403);
+        }
+
+        $this->attendanceLockService->startOverride(
+            $service,
+            $request->user(),
+            (string) $request->validated('reason'),
+            (int) $request->validated('duration_minutes'),
+        );
+
+        return back()->with('success', 'Attendance unlocked temporarily for corrections.');
+    }
+
+    public function clearLockOverride(Request $request, Service $service): RedirectResponse
+    {
+        $service->loadMissing('church:id,owner_id,timezone');
+
+        if (! $this->attendanceLockService->canOverride($request->user(), $service)) {
+            abort(403);
+        }
+
+        $this->attendanceLockService->clearOverride($service);
+
+        return back()->with('success', 'Attendance lock restored.');
     }
 
     /**
@@ -171,12 +239,13 @@ class AttendanceController extends Controller
     private function attendanceSettings(Request $request): array
     {
         $church = $request->user()?->church;
-        $setting = $church?->setting()->firstOrCreate([]);
+        $setting = $church?->resolveSetting();
 
         return [
             'services' => [
                 'default_service_time' => $setting?->default_service_time?->format('H:i'),
-                'service_templates' => $setting?->normalizedServiceTemplates() ?? ChurchSetting::normalizeServiceTemplates(null),
+                'service_templates' => $setting?->normalizedServiceTemplates()
+                    ?? ChurchSetting::defaultServiceTemplates(),
                 'attendance_capture_mode' => $setting?->attendance_capture_mode
                     ?? ChurchSetting::SERVICE_DEFAULTS['attendance_capture_mode'],
                 'default_no_show_status' => $setting?->default_no_show_status
@@ -207,5 +276,33 @@ class AttendanceController extends Controller
             MembershipStatus::Visitor->value,
             MembershipStatus::Prospect->value,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function servicePayload(Service $service): array
+    {
+        $lockPayload = $this->attendanceLockService->payload($service);
+
+        return [
+            'id' => $service->id,
+            'name' => $service->name,
+            'service_type' => $service->service_type,
+            'service_date' => $service->service_date?->toIso8601String(),
+            'present_count' => (int) ($service->present_count ?? 0),
+            ...$lockPayload,
+        ];
+    }
+
+    private function ensureAttendanceEditable(Service $service, Request $request): void
+    {
+        try {
+            $this->attendanceLockService->assertEditable($service, $request->user());
+        } catch (ValidationException $exception) {
+            throw ValidationException::withMessages([
+                'attendance' => $exception->errors()['attendance'][0] ?? 'Attendance for this service is locked.',
+            ]);
+        }
     }
 }

@@ -40,7 +40,7 @@ class RoleMatrixController extends Controller
             ], $g->permissions()),
         ], PermissionGroup::cases());
 
-        $setting = $church->setting()->firstOrCreate([]);
+        $setting = $church->resolveSetting();
 
         return Inertia::render('app/settings/roles/edit', [
             'roles' => $roles,

@@ -5,14 +5,40 @@ import {
     CheckmarkCircle02Icon,
     FingerPrintIcon,
     FloppyDiskIcon,
+    LockIcon,
     UserGroupIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { IconSvgElement } from '@hugeicons/react';
-import { Link } from '@inertiajs/react';
-import { index } from '@/actions/App/Http/Controllers/AttendanceController';
+import { Link, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import {
+    clearLockOverride,
+    index,
+    startLockOverride,
+} from '@/actions/App/Http/Controllers/AttendanceController';
+import {
+    lockMetaCopy,
+    lockStateClassName,
+    lockStateLabel,
+} from '@/components/attendance/lock-utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import {
+    NativeSelect,
+    NativeSelectOption,
+} from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 import type { ChurchLocalization } from '@/lib/church-localization';
 import {
     formatChurchDate,
@@ -30,6 +56,7 @@ interface ServiceHeaderProps {
     summary: AttendanceSummary;
     pendingChanges: number;
     canMark: boolean;
+    canOverrideLock: boolean;
     processing: boolean;
     onSave: () => void;
     onReset: () => void;
@@ -42,12 +69,40 @@ export function AttendanceServiceHeader({
     summary,
     pendingChanges,
     canMark,
+    canOverrideLock,
     processing,
     onSave,
     onReset,
 }: ServiceHeaderProps) {
     const serviceDate = new Date(service.service_date);
     const canSave = canMark && pendingChanges > 0 && !processing;
+    const [overrideDialogOpen, setOverrideDialogOpen] = useState(false);
+    const overrideForm = useForm({
+        duration_minutes: '30',
+        reason: '',
+    });
+    const lockCopy = lockMetaCopy(service, localization);
+
+    const handleStartOverride = () => {
+        overrideForm.transform((data) => ({
+            ...data,
+            duration_minutes: Number(data.duration_minutes),
+        }));
+
+        overrideForm.post(startLockOverride.url(service.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setOverrideDialogOpen(false);
+                overrideForm.reset();
+            },
+        });
+    };
+
+    const handleClearOverride = () => {
+        router.delete(clearLockOverride.url(service.id), {
+            preserveScroll: true,
+        });
+    };
 
     return (
         <section className="border-b border-border/70 pb-5">
@@ -83,6 +138,15 @@ export function AttendanceServiceHeader({
                             >
                                 {formatCaptureMode(captureMode)}
                             </Badge>
+                            <Badge
+                                variant="outline"
+                                className={cn(
+                                    'rounded-full px-3 py-1 text-[0.78rem]',
+                                    lockStateClassName(service.lock_state),
+                                )}
+                            >
+                                {lockStateLabel(service.lock_state)}
+                            </Badge>
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -100,42 +164,96 @@ export function AttendanceServiceHeader({
                         </div>
                     </div>
 
-                    {canMark && (
+                    {(canMark || canOverrideLock) && (
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                id="attendance-reset-changes"
-                                type="button"
-                                variant="ghost"
-                                size="lg"
-                                onClick={onReset}
-                                disabled={pendingChanges === 0 || processing}
-                                className="h-10 rounded-full px-4"
-                            >
-                                <HugeiconsIcon
-                                    icon={ArrowReloadHorizontalIcon}
-                                    className="size-4"
-                                    aria-hidden
-                                />
-                                Reset
-                            </Button>
-                            <Button
-                                id="attendance-save-changes"
-                                type="button"
-                                size="lg"
-                                onClick={onSave}
-                                disabled={!canSave}
-                                className="h-10 rounded-full px-4"
-                            >
-                                <HugeiconsIcon
-                                    icon={FloppyDiskIcon}
-                                    className="size-4"
-                                    aria-hidden
-                                />
-                                {processing ? 'Saving...' : 'Save changes'}
-                            </Button>
+                            {canMark ? (
+                                <>
+                                    <Button
+                                        id="attendance-reset-changes"
+                                        type="button"
+                                        variant="ghost"
+                                        size="lg"
+                                        onClick={onReset}
+                                        disabled={
+                                            pendingChanges === 0 || processing
+                                        }
+                                        className="h-10 rounded-full px-4"
+                                    >
+                                        <HugeiconsIcon
+                                            icon={ArrowReloadHorizontalIcon}
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        Reset
+                                    </Button>
+                                    <Button
+                                        id="attendance-save-changes"
+                                        type="button"
+                                        size="lg"
+                                        onClick={onSave}
+                                        disabled={!canSave}
+                                        className="h-10 rounded-full px-4"
+                                    >
+                                        <HugeiconsIcon
+                                            icon={FloppyDiskIcon}
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        {processing
+                                            ? 'Saving...'
+                                            : 'Save changes'}
+                                    </Button>
+                                </>
+                            ) : null}
+
+                            {canOverrideLock && service.lock_state === 'locked' ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="lg"
+                                    onClick={() => setOverrideDialogOpen(true)}
+                                    className="h-10 rounded-full px-4"
+                                >
+                                    <HugeiconsIcon
+                                        icon={LockIcon}
+                                        className="size-4"
+                                        aria-hidden
+                                    />
+                                    Unlock temporarily
+                                </Button>
+                            ) : null}
+
+                            {canOverrideLock &&
+                            service.lock_state === 'override' ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="lg"
+                                    onClick={handleClearOverride}
+                                    className="h-10 rounded-full px-4"
+                                >
+                                    <HugeiconsIcon
+                                        icon={LockIcon}
+                                        className="size-4"
+                                        aria-hidden
+                                    />
+                                    Restore lock
+                                </Button>
+                            ) : null}
                         </div>
                     )}
                 </div>
+
+                <Alert
+                    className={cn(
+                        'border px-4 py-3',
+                        lockStateClassName(service.lock_state),
+                    )}
+                >
+                    <HugeiconsIcon icon={LockIcon} className="size-4" />
+                    <AlertTitle>{lockCopy.title}</AlertTitle>
+                    <AlertDescription>{lockCopy.detail}</AlertDescription>
+                </Alert>
 
                 <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
                     <SummaryMetric
@@ -173,6 +291,99 @@ export function AttendanceServiceHeader({
                     />
                 </div>
             </div>
+
+            <Dialog
+                open={overrideDialogOpen}
+                onOpenChange={setOverrideDialogOpen}
+            >
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Temporary unlock</DialogTitle>
+                        <DialogDescription>
+                            Allow short-lived corrections to a locked attendance
+                            roster. This should only be used for verified
+                            reconciliation work.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="attendance_override_duration">
+                                Unlock duration
+                            </Label>
+                            <NativeSelect
+                                id="attendance_override_duration"
+                                className="w-full"
+                                value={overrideForm.data.duration_minutes}
+                                onChange={(event) =>
+                                    overrideForm.setData(
+                                        'duration_minutes',
+                                        event.target.value,
+                                    )
+                                }
+                                disabled={overrideForm.processing}
+                            >
+                                <NativeSelectOption value="15">
+                                    15 minutes
+                                </NativeSelectOption>
+                                <NativeSelectOption value="30">
+                                    30 minutes
+                                </NativeSelectOption>
+                                <NativeSelectOption value="45">
+                                    45 minutes
+                                </NativeSelectOption>
+                                <NativeSelectOption value="60">
+                                    60 minutes
+                                </NativeSelectOption>
+                            </NativeSelect>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="attendance_override_reason">
+                                Reason
+                            </Label>
+                            <Textarea
+                                id="attendance_override_reason"
+                                value={overrideForm.data.reason}
+                                onChange={(event) =>
+                                    overrideForm.setData(
+                                        'reason',
+                                        event.target.value,
+                                    )
+                                }
+                                rows={4}
+                                maxLength={500}
+                                disabled={overrideForm.processing}
+                                placeholder="Describe why this roster needs a temporary correction window."
+                            />
+                            {overrideForm.errors.reason ? (
+                                <p className="text-sm text-destructive">
+                                    {overrideForm.errors.reason}
+                                </p>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setOverrideDialogOpen(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={handleStartOverride}
+                            disabled={overrideForm.processing}
+                        >
+                            {overrideForm.processing
+                                ? 'Unlocking...'
+                                : 'Unlock roster'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </section>
     );
 }

@@ -46,8 +46,7 @@ class HandleInertiaRequests extends Middleware
         $setting = null;
 
         if ($church) {
-            $church->loadMissing('setting');
-            $setting = $church->setting ?? $church->setting()->firstOrCreate([]);
+            $setting = $church->resolveSetting();
         }
 
         $churchSettings = $setting ? [
@@ -118,6 +117,12 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'status' => fn () => $request->session()->get('status'),
+            ],
+
+            'compliance' => [
+                'cookie_banner_text' => $setting?->cookie_banner_text,
+                'privacy_policy_url' => $setting?->privacy_policy_url,
+                'terms_url' => $setting?->terms_url,
             ],
 
             'features' => [

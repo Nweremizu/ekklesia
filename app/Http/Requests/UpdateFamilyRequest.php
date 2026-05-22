@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Validation\Rule;
+use Override;
 
 class UpdateFamilyRequest extends StoreFamilyRequest
 {
+    #[Override]
     public function authorize(): bool
     {
         return $this->user()?->can('update', $this->route('family')) ?? false;
     }
 
+    #[Override]
     public function rules(): array
     {
         return [

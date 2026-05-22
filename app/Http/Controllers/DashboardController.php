@@ -14,6 +14,7 @@ use App\Models\Service;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -130,7 +131,12 @@ class DashboardController extends Controller
     private function lastServiceSummary(): array
     {
         $service = Service::query()
-            ->with('attendances')
+            ->withCount([
+                'attendances as total_marked_count',
+                'attendances as present_count' => fn ($query) => $query->where('status', AttendanceStatus::PRESENT->value),
+                'attendances as late_count' => fn ($query) => $query->where('status', AttendanceStatus::LATE->value),
+                'attendances as absent_count' => fn ($query) => $query->where('status', AttendanceStatus::ABSENT->value),
+            ])
             ->latest('service_date')
             ->first();
 
@@ -148,10 +154,9 @@ class DashboardController extends Controller
             ];
         }
 
-        $counts = $service->attendances->countBy(fn ($a) => $a->status->value);
-        $present = (int) ($counts[AttendanceStatus::PRESENT->value] ?? 0);
-        $late = (int) ($counts[AttendanceStatus::LATE->value] ?? 0);
-        $absent = (int) ($counts[AttendanceStatus::ABSENT->value] ?? 0);
+        $present = (int) $service->present_count;
+        $late = (int) $service->late_count;
+        $absent = (int) $service->absent_count;
         $attending = $present + $late;
 
         return [
@@ -163,7 +168,7 @@ class DashboardController extends Controller
             'present' => $present,
             'late' => $late,
             'absent' => $absent,
-            'total_marked' => $service->attendances->count(),
+            'total_marked' => (int) $service->total_marked_count,
             'active_members' => $activeMembers,
             'rate' => $activeMembers > 0
                 ? (int) round(($attending / $activeMembers) * 100)
@@ -296,12 +301,28 @@ class DashboardController extends Controller
             'end' => $now->subWeeks($offset)->endOfWeek($weekEndDay),
         ]);
 
-        $serviceIdsByWeek = $weekWindows->map(
-            fn ($w) => Service::query()
-                ->ofType($serviceType)
-                ->whereBetween('service_date', [$w['start'], $w['end']])
-                ->pluck('id')
-        );
+        $rangeStart = $weekWindows->min('start');
+        $rangeEnd = $weekWindows->max('end');
+
+        if (! $rangeStart instanceof CarbonImmutable || ! $rangeEnd instanceof CarbonImmutable) {
+            return [
+                'members' => [],
+                'reason' => 'insufficient_services',
+                'service_type' => $serviceType,
+                'service_type_label' => $serviceTypeLabel,
+            ];
+        }
+
+        $services = Service::query()
+            ->ofType($serviceType)
+            ->whereBetween('service_date', [$rangeStart, $rangeEnd])
+            ->get(['id', 'service_date']);
+
+        $serviceIdsByWeek = $weekWindows->map(fn (array $window): Collection => $services
+            ->filter(
+                fn (Service $service): bool => $service->service_date->betweenIncluded($window['start'], $window['end'])
+            )
+            ->pluck('id'));
 
         if ($serviceIdsByWeek->contains(fn ($ids) => $ids->isEmpty())) {
             return [
@@ -312,7 +333,7 @@ class DashboardController extends Controller
             ];
         }
 
-        $allServiceIds = $serviceIdsByWeek->flatten();
+        $allServiceIds = $serviceIdsByWeek->flatten()->unique()->values();
 
         $presentMemberIds = Attendance::query()
             ->whereIn('service_id', $allServiceIds)
@@ -362,16 +383,20 @@ class DashboardController extends Controller
             ->map(fn ($i) => $today->addDays($i))
             ->values();
 
-        $mmddList = $windowDates->map(fn (CarbonImmutable $d) => $d->format('m-d'))->unique()->values();
-
         $members = Member::query()
             ->whereNotNull('date_of_birth')
-            ->get()
-            ->filter(function (Member $m) use ($mmddList): bool {
-                $mmdd = $m->date_of_birth?->format('m-d');
+            ->where(function ($query) use ($windowDates): void {
+                foreach ($windowDates as $index => $date) {
+                    $method = $index === 0 ? 'where' : 'orWhere';
 
-                return $mmdd !== null && $mmddList->contains($mmdd);
-            });
+                    $query->{$method}(function ($nested) use ($date): void {
+                        $nested
+                            ->whereMonth('date_of_birth', $date->month)
+                            ->whereDay('date_of_birth', $date->day);
+                    });
+                }
+            })
+            ->get();
 
         return $members
             ->map(function (Member $m) use ($today, $windowDates): array {
@@ -528,7 +553,7 @@ class DashboardController extends Controller
 
     private function firstDayOfWeek(): int
     {
-        return request()->user()?->church?->setting?->first_day_of_week
+        return request()->user()?->church?->resolveSetting()?->first_day_of_week
             ?? ChurchSetting::LOCALIZATION_DEFAULTS['first_day_of_week'];
     }
 
@@ -537,7 +562,7 @@ class DashboardController extends Controller
      */
     private function serviceTypeOptions(Request $request): array
     {
-        $setting = $request->user()?->church?->setting()->firstOrCreate([]);
+        $setting = $request->user()?->church?->resolveSetting();
         $templateTypes = collect($setting?->normalizedServiceTemplates() ?? [])
             ->pluck('service_type')
             ->filter(fn (mixed $value): bool => is_string($value) && trim($value) !== '')

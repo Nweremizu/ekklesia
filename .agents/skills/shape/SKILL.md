@@ -1,96 +1,109 @@
 ---
 name: shape
-description: Plan the UX and UI for a feature before writing code. Runs a structured discovery interview, then produces a design brief that guides implementation. Use during the planning phase to establish design direction, constraints, and strategy before any code is written.
-version: 2.1.1
-user-invocable: true
-argument-hint: "[feature to shape]"
+description: "Wireframe-first pass — outputs an ASCII layout + state list + content inventory + question list before any code. Use when starting a new screen from scratch or when the user's brief is still ambiguous. Invoke when the user asks for shape on their UI, or mentions 'shape' alongside design / UI / frontend work."
 ---
 
-## MANDATORY PREPARATION
+<!-- AUTO-GENERATED. Do not edit here. Source: skills/ui-craft/ + commands/*.md. Regenerate with `node scripts/sync-harnesses.mjs`. -->
 
-Invoke /impeccable, which contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding. If no design context exists yet, you MUST run /impeccable teach first.
+**Context:** this sub-skill is one lens of the broader `ui-craft` skill. If the `ui-craft` skill is also installed, read its SKILL.md first for Discovery + Anti-Slop + Craft Test, then apply the specific lens below.
 
----
+Shape the UI for the target the user described before writing code. Load the `ui-craft` skill.
 
-Shape the UX and UI for a feature before any code is written. This skill produces a **design brief**: a structured artifact that guides implementation through discovery, not guesswork.
+This command produces a **shape artifact**, not JSX. The point is to force low-fi thinking — content inventory, layout regions, state coverage, open questions — before any component is written. Skipping this step is how generic AI UIs get built: straight to hi-fi, no discovery, every screen looks the same.
 
-**Scope**: Design planning only. This skill does NOT write code. It produces the thinking that makes code good.
+**Step 1 — Clarify (3-5 questions).** Ask the user before shaping. Don't guess. Minimum questions:
 
-**Output**: A design brief that can be handed off to /impeccable craft, /impeccable, or any other implementation skill.
+- What's the **primary user action** on this screen? (One verb, one object.)
+- What data is **visible by default** vs **hidden behind a click or tab**?
+- What does **success** look like — a state, a redirect, a toast?
+- Who's the **primary user** — first-timer, power user, mobile-first?
 
-## Philosophy
+**Step 2 — Content inventory.** Bullet list of every piece of content that will appear. Annotate each by priority:
 
-Most AI-generated UIs fail not because of bad code, but because of skipped thinking. They jump to "here's a card grid" without asking "what is the user trying to accomplish?" This skill inverts that: understand deeply first, so implementation is precise.
+- **P0** — must be visible on first paint. Cut it and the screen fails.
+- **P1** — one click away (tab, accordion, drawer).
+- **P2** — settings-level; rarely accessed.
 
-## Phase 1: Discovery Interview
+Example:
+```
+- P0  Headline (one line, the value prop)
+- P0  Primary CTA
+- P0  Hero chart / metric
+- P1  Secondary nav tabs
+- P1  Recent activity list
+- P2  Export / integrations menu
+```
 
-**Do NOT write any code or make any design decisions during this phase.** Your only job is to understand the feature deeply enough to make excellent design decisions later.
+**Step 3 — ASCII layout.** Low-fi sketch showing regions. No specific copy, no colors, no font sizes. One desktop variant + one mobile variant. Use box characters:
 
-Ask these questions in conversation, adapting based on answers. Don't dump them all at once; have a natural dialogue. ask the user directly to clarify what you cannot infer.
+```
+Desktop
+┌──────────────────────────────────────────────┐
+│ [logo]                 [nav]         [user]  │
+├──────────────────────────────────────────────┤
+│  ┌────────────────┐   ┌───────────────────┐  │
+│  │ Headline + sub │   │                   │  │
+│  │                │   │   Hero visual     │  │
+│  │ [Primary CTA]  │   │                   │  │
+│  └────────────────┘   └───────────────────┘  │
+│                                              │
+│  ── Social proof row ──                      │
+│                                              │
+│  ┌─── Feature 1 ───┐   ┌─── Feature 2 ───┐   │
+│  └─────────────────┘   └─────────────────┘   │
+└──────────────────────────────────────────────┘
 
-### Purpose & Context
-- What is this feature for? What problem does it solve?
-- Who specifically will use it? (Not "users"; be specific: role, context, frequency)
-- What does success look like? How will you know this feature is working?
-- What's the user's state of mind when they reach this feature? (Rushed? Exploring? Anxious? Focused?)
+Mobile
+┌──────────────────┐
+│ [logo]     [☰]   │
+├──────────────────┤
+│  Headline + sub  │
+│                  │
+│  [Primary CTA]   │
+│                  │
+│  ┌── Hero ──┐    │
+│  └──────────┘    │
+│                  │
+│  Social proof    │
+│                  │
+│  Feature 1       │
+│  Feature 2       │
+└──────────────────┘
+```
 
-### Content & Data
-- What content or data does this feature display or collect?
-- What are the realistic ranges? (Minimum, typical, maximum, e.g., 0 items, 5 items, 500 items)
-- What are the edge cases? (Empty state, error state, first-time use, power user)
-- Is any content dynamic? What changes and how often?
+Asymmetry is fine and often better — don't force center-everything.
 
-### Design Goals
-- What's the single most important thing a user should do or understand here?
-- What should this feel like? (Fast/efficient? Calm/trustworthy? Fun/playful? Premium/refined?)
-- Are there existing patterns in the product this should be consistent with?
-- Are there specific examples (inside or outside the product) that capture what you're going for?
+**Step 4 — State list.** Enumerate the states this screen must handle. Point at [references/state-design.md](../skills/ui-craft/references/state-design.md) for the contracts.
 
-### Constraints
-- Are there technical constraints? (Framework, performance budget, browser support)
-- Are there content constraints? (Localization, dynamic text length, user-generated content)
-- Mobile/responsive requirements?
-- Accessibility requirements beyond WCAG AA?
+- **idle** — default state, data present.
+- **loading** — skeletons that mirror final layout, 200ms delay before showing.
+- **empty** — first-run or no data; doubles as onboarding.
+- **error** — specific cause + recovery action + support ID.
+- **partial** — some data loaded, some failed (e.g., one widget erred).
+- **conflict** — user-edit collision (rare but load-bearing on collaborative surfaces).
+- **offline** — queue writes, reconcile on reconnect.
+- **success** — confirmation state after the primary action completes.
 
-### Anti-Goals
-- What should this NOT be? What would be a wrong direction?
-- What's the biggest risk of getting this wrong?
+Mark each as **required** / **optional (why)** / **N/A**.
 
-## Phase 2: Design Brief
+**Step 5 — Open questions.** Do NOT start coding until these are answered. Default set:
 
-After the interview, synthesize everything into a structured design brief. Present it to the user for confirmation before considering this skill complete.
+- Accent color — brand-defined, or to be chosen? (See Discovery in `SKILL.md`.)
+- Typography — existing tokens, or new system? (Reference `typography.md`.)
+- Responsive breakpoints — what's the minimum supported width?
+- Stack — CSS only, or Motion / GSAP / Three.js? (Only load `stack.md` if the user opts in.)
+- Data source — real API ready, or mock for shape?
+- Keyboard / a11y requirements — anything beyond the baseline from `accessibility.md`?
 
-### Brief Structure
+**Knob awareness.**
 
-**1. Feature Summary** (2-3 sentences)
-What this is, who it's for, what it needs to accomplish.
+- At `CRAFT_LEVEL ≥ 7`, add two more sections:
+  - **Motion shape** — which elements enter, in what order, with what stagger. Pick from the duration scale in `references/motion.md`.
+  - **Typography hierarchy plan** — display / headline / body / label sizes and weights, before code.
+- At `CRAFT_LEVEL ≤ 4`, strip Step 4 to `idle / loading / error` only. Skip the motion shape.
 
-**2. Primary User Action**
-The single most important thing a user should do or understand here.
+**Output contract.**
 
-**3. Design Direction**
-How this should feel. What aesthetic approach fits. Reference the project's design context from `.impeccable.md` and explain how this feature should express it.
-
-**4. Layout Strategy**
-High-level spatial approach: what gets emphasis, what's secondary, how information flows. Describe the visual hierarchy and rhythm, not specific CSS.
-
-**5. Key States**
-List every state the feature needs: default, empty, loading, error, success, edge cases. For each, note what the user needs to see and feel.
-
-**6. Interaction Model**
-How users interact with this feature. What happens on click, hover, scroll? What feedback do they get? What's the flow from entry to completion?
-
-**7. Content Requirements**
-What copy, labels, empty state messages, error messages, and microcopy are needed. Note any dynamic content and its realistic ranges.
-
-**8. Recommended References**
-Based on the brief, list which impeccable reference files would be most valuable during implementation (e.g., spatial-design.md for complex layouts, motion-design.md for animated features, interaction-design.md for form-heavy features).
-
-**9. Open Questions**
-Anything unresolved that the implementer should resolve during build.
-
----
-
-ask the user directly to clarify what you cannot infer. Get explicit confirmation of the brief before finishing. If the user disagrees with any part, revisit the relevant discovery questions.
-
-Once confirmed, the brief is complete. The user can now hand it to /impeccable, or use it to guide any other implementation approach. (If the user wants the full discovery-then-build flow in one step, they should use /impeccable craft instead, which runs this skill internally.)
+- Produce a single Markdown block with all five steps, in order. Nothing else.
+- Do **NOT** write JSX, CSS, or component code in this command.
+- End the output with: _"Ready to build? Review the shape, confirm the open questions, then run `/ui-craft:audit` (or use Build mode) once the code exists."_

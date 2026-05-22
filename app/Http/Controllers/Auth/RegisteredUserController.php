@@ -11,6 +11,7 @@ use App\Models\Invitation;
 use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
+use Exception;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -52,7 +53,11 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         if (! $user->hasVerifiedEmail()) {
-            $user->sendEmailVerificationNotification();
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (Exception) {
+                // Silently fail on email sending - user can resend from verification page
+            }
         }
 
         return redirect()->route('onboarding.post-registration');

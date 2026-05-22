@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Enums\UserStatus;
 use App\Http\Requests\UpdateTeamUserRoleRequest;
 use App\Models\Invitation;
-use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
 use App\Permissions\Permission;
@@ -30,7 +29,7 @@ class TeamController extends Controller
         }
 
         $church = $actor->church;
-        $setting = $church->setting()->firstOrCreate([]);
+        $setting = $church->resolveSetting();
 
         $roles = Role::query()
             ->where('church_id', $church->id)
@@ -79,40 +78,6 @@ class TeamController extends Controller
                 'created_at',
             ]);
 
-        $blockedInviteEmails = $users
-            ->pluck('email')
-            ->merge($pendingInvitations->pluck('email'))
-            ->filter()
-            ->map(fn (string $email): string => mb_strtolower(trim($email)))
-            ->values()
-            ->all();
-
-        $memberInviteOptions = Member::query()
-            ->whereNull('user_id')
-            ->whereNotNull('email')
-            ->where('email', '!=', '')
-            ->orderBy('first_name')
-            ->orderBy('last_name')
-            ->get([
-                'id',
-                'first_name',
-                'last_name',
-                'email',
-            ])
-            ->map(function (Member $member): array {
-                $email = mb_strtolower(trim((string) $member->email));
-                $fullName = trim($member->first_name.' '.$member->last_name);
-
-                return [
-                    'id' => $member->id,
-                    'name' => $fullName !== '' ? $fullName : $email,
-                    'email' => $email,
-                ];
-            })
-            ->reject(fn (array $member): bool => in_array($member['email'], $blockedInviteEmails, true))
-            ->unique('email')
-            ->values();
-
         return Inertia::render('app/team', [
             'users' => $users->map(function (User $teamUser) use ($lastActivityByUserId, $church): array {
                 $lastActivity = $lastActivityByUserId->get((string) $teamUser->id);
@@ -150,9 +115,13 @@ class TeamController extends Controller
                 'id' => $role->id,
                 'name' => $role->name,
             ])->values(),
-            'memberInviteOptions' => $memberInviteOptions,
             'defaultInviteRoleId' => $setting->default_invite_role_id,
             'currentUserId' => $actor->id,
+            'inviteMeta' => [
+                'searchable' => true,
+                'min_query_length' => 2,
+                'max_results' => 20,
+            ],
             'can' => [
                 'invite' => $actor->hasPermission(Permission::USERS_INVITE),
                 'update' => $actor->hasPermission(Permission::USERS_UPDATE),

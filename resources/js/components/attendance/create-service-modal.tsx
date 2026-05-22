@@ -299,7 +299,8 @@ export function CreateServiceModal({
                                           settings.localization.time_format,
                                       )
                                     : 'follows current time'}
-                                .
+                                . Attendance becomes read-only 10 hours after
+                                the service starts.
                             </p>
                             {errors.service_date && (
                                 <p className="text-sm text-destructive">

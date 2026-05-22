@@ -6,6 +6,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'motion/react';
 import { show } from '@/actions/App/Http/Controllers/AttendanceController';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
     Empty,
@@ -29,6 +30,11 @@ import {
 } from '@/lib/church-localization';
 import type { ChurchLocalization } from '@/lib/church-localization';
 import { cn } from '@/lib/utils';
+import {
+    lockMetaCopy,
+    lockStateClassName,
+    lockStateLabel,
+} from './lock-utils';
 import type { Service } from './types';
 
 interface AttendanceServiceListProps {
@@ -112,9 +118,7 @@ export function AttendanceServiceList({
                                 Attended
                             </TableHead>
                             <TableHead>Relative turnout</TableHead>
-                            <TableHead className="pr-4 text-right">
-                                Open
-                            </TableHead>
+                            <TableHead className="pr-6">Status</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -203,24 +207,43 @@ function AttendanceTableRow({
                 </Link>
             </TableCell>
 
-            <TableCell className="pr-4 text-right">
-                <Link
-                    href={show(service.id)}
-                    prefetch
-                    aria-label={`Open attendance for ${service.name}`}
-                    className={cn(
-                        buttonVariants({
-                            variant: 'ghost',
-                            size: 'icon-sm',
-                        }),
-                        'transition-[transform,background] duration-150 hover:-translate-y-px',
-                    )}
-                >
-                    <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        className="size-4"
-                        aria-hidden
-                    />
+            <TableCell className="pr-6">
+                <Link href={show(service.id)} prefetch className="block">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="space-y-1">
+                            <Badge
+                                variant="outline"
+                                className={cn(
+                                    'rounded-full px-2.5 py-0.5',
+                                    lockStateClassName(service.lock_state),
+                                )}
+                            >
+                                {lockStateLabel(service.lock_state)}
+                            </Badge>
+                            <p className="text-xs text-muted-foreground">
+                                {
+                                    lockMetaCopy(service, localization).detail
+                                        .split('. ')[0]
+                                }
+                            </p>
+                        </div>
+                        <span
+                            aria-label={`Open attendance for ${service.name}`}
+                            className={cn(
+                                buttonVariants({
+                                    variant: 'ghost',
+                                    size: 'icon-sm',
+                                }),
+                                'transition-[transform,background] duration-150 hover:-translate-y-px',
+                            )}
+                        >
+                            <HugeiconsIcon
+                                icon={ArrowRight01Icon}
+                                className="size-4"
+                                aria-hidden
+                            />
+                        </span>
+                    </div>
                 </Link>
             </TableCell>
         </TableRow>
@@ -275,6 +298,20 @@ function AttendanceCard({
                         <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                             {formatChurchDate(serviceDate, localization)}
                         </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Badge
+                                variant="outline"
+                                className={cn(
+                                    'rounded-full px-2.5 py-0.5',
+                                    lockStateClassName(service.lock_state),
+                                )}
+                            >
+                                {lockStateLabel(service.lock_state)}
+                            </Badge>
+                            <p className="text-xs text-muted-foreground">
+                                {lockMetaCopy(service, localization).detail}
+                            </p>
+                        </div>
                     </div>
                     <HugeiconsIcon
                         icon={ArrowRight01Icon}

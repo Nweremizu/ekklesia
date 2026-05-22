@@ -444,7 +444,7 @@ class GroupController extends Controller
             return $defaults;
         }
 
-        $setting = $church->setting()->firstOrCreate([]);
+        $setting = $church->resolveSetting();
         $resolved = [];
 
         foreach ($defaults as $key => $defaultValue) {
@@ -545,7 +545,8 @@ class GroupController extends Controller
                 'Meeting Time',
                 'Meeting Location',
                 'Created At',
-            ]);
+            ],
+                escape: '\\');
 
             foreach ($groups as $group) {
                 fputcsv($stream, [
@@ -559,7 +560,8 @@ class GroupController extends Controller
                     $group->meeting_time?->format('H:i'),
                     $group->meeting_location,
                     $group->created_at?->toDateTimeString(),
-                ]);
+                ],
+                    escape: '\\');
             }
 
             fclose($stream);

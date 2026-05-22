@@ -17,6 +17,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import type { ChurchLocalization } from '@/lib/church-localization';
 
 type TeamMembersSectionProps = {
     users: TeamUser[];
@@ -25,7 +26,7 @@ type TeamMembersSectionProps = {
     canUpdate: boolean;
     canDeactivate: boolean;
     currentUserId: string;
-    dateTimeFormatter: Intl.DateTimeFormat;
+    localization: ChurchLocalization;
     onRoleChange: (userId: string, roleId: string) => void;
     onSaveRole: (user: TeamUser) => void;
     onDeactivateUser: (user: TeamUser) => void;
@@ -38,7 +39,7 @@ export function TeamMembersSection({
     canUpdate,
     canDeactivate,
     currentUserId,
-    dateTimeFormatter,
+    localization,
     onRoleChange,
     onSaveRole,
     onDeactivateUser,
@@ -186,7 +187,7 @@ export function TeamMembersSection({
                                         <TableCell className="text-sm text-muted-foreground">
                                             {formatDateTime(
                                                 user.last_active_at,
-                                                dateTimeFormatter,
+                                                localization,
                                             )}
                                         </TableCell>
 

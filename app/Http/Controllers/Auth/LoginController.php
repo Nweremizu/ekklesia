@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,11 +24,28 @@ class LoginController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        if (! $request->user()?->hasVerifiedEmail()) {
-            $request->user()?->sendEmailVerificationNotification();
+        $user = $request->user();
+
+        if (! $user?->hasVerifiedEmail()) {
+            try {
+                $user?->sendEmailVerificationNotification();
+                $status = 'verification-link-sent';
+            } catch (Exception) {
+                // If email fails, still show verification screen - user can resend
+                $status = 'verification-link-failed';
+            }
 
             return redirect()->route('verification.notice')
-                ->with('status', 'verification-link-sent');
+                ->with('status', $status);
+        }
+
+        if ($user?->isPending()) {
+            return redirect()->route('onboarding.church');
+        }
+
+        // Re-engage users who abandoned onboarding (verified email but no church started)
+        if ($user && $user->hasVerifiedEmail() && ! $user->hasStartedOnboarding()) {
+            return redirect()->route('onboarding.church');
         }
 
         return redirect()->intended(route('dashboard'));

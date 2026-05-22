@@ -107,6 +107,10 @@ return [
         ),
     ],
 
+    // 'providers' => [
+    //     Resend\Laravel\ResendServiceProvider::class,
+    // ],
+
     /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver

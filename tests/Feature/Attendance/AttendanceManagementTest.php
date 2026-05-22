@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Enums\AttendanceStatus;
 use App\Models\Church;
+use App\Models\ChurchSetting;
 use App\Models\Service;
 use App\Permissions\Permission;
+use App\Services\Attendance\AttendanceLockService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -59,6 +61,7 @@ test('attendance index renders current church services with present counts only'
             ->has('services', 2)
             ->where('services.0.id', $latestService->id)
             ->where('services.0.present_count', 2)
+            ->where('services.0.lock_state', 'locked')
             ->where('services.1.id', $olderService->id)
             ->where('services.1.present_count', 1)
             ->where('can.create_service', true)
@@ -98,9 +101,21 @@ test('services can be created with church defaults and trimmed values', function
     expect($service->name)->toBe('Easter Celebration')
         ->and($service->service_type)->toBe('Sunday Worship')
         ->and($service->created_by)->toBe($user->id)
-        ->and($service->service_date?->format('Y-m-d H:i:s'))->toBe('2026-04-25 09:30:00');
+        ->and($service->service_date?->format('Y-m-d H:i:s'))->toBe('2026-04-25 09:30:00')
+        ->and($service->service_timezone)->toBe('UTC')
+        ->and($service->attendance_lock_at?->format('Y-m-d H:i:s'))->toBe('2026-04-25 19:30:00');
 
     Carbon::setTestNow();
+});
+
+test('new churches receive default attendance service templates', function () {
+    $user = createChurchUser();
+
+    $setting = $user->church->resolveSetting()->fresh();
+
+    expect($setting)->toBeInstanceOf(ChurchSetting::class)
+        ->and($setting->default_service_time?->format('H:i'))->toBe('09:00')
+        ->and($setting->normalizedServiceTemplates())->toBe(ChurchSetting::defaultServiceTemplates());
 });
 
 test('service creation is forbidden without attendance record permission', function () {
@@ -164,18 +179,17 @@ test('attendance show renders eligible members with linked family and group data
             ->component('app/attendance/show')
             ->where('service.id', $service->id)
             ->has('members', 4)
-            ->where('members', function ($members) use ($activeMember, $group): bool {
-                return collect($members)->contains(
-                    fn ($member): bool => data_get($member, 'id') === $activeMember->id
-                        && data_get($member, 'family_name') === 'Adebayo Family'
-                        && in_array($group->id, (array) data_get($member, 'group_ids', []), true),
-                );
-            })
+            ->where('members', fn ($members): bool => collect($members)->contains(
+                fn ($member): bool => data_get($member, 'id') === $activeMember->id
+                    && data_get($member, 'family_name') === 'Adebayo Family'
+                    && in_array($group->id, (array) data_get($member, 'group_ids', []), true),
+            ))
             ->where('stats.total', 4)
             ->where('stats.present', 2)
             ->where('stats.absent', 2)
             ->has('groups', 1)
             ->has('families', 1)
+            ->where('service.lock_state', 'open')
             ->where('can.mark', true)
             ->where('can.update', true));
 });
@@ -202,6 +216,51 @@ test('attendance show allows view-only users to inspect a roster without edit ca
             ->where('members.0.id', $member->id)
             ->where('can.mark', false)
             ->where('can.update', false));
+});
+
+test('attendance show reports locked services and owner override capability', function () {
+    Carbon::setTestNow(CarbonImmutable::parse('2026-04-25 20:00:00', 'UTC'));
+
+    $owner = createChurchUser();
+    $service = createChurchService([
+        'service_date' => '2026-04-25 08:00:00',
+    ], $owner->church, $owner);
+
+    $this->actingAs($owner)
+        ->get(route('attendance.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('app/attendance/show')
+            ->where('service.lock_state', 'locked')
+            ->where('service.is_locked', true)
+            ->where('can.mark', false)
+            ->where('can.override_lock', true));
+
+    Carbon::setTestNow();
+});
+
+test('attendance show reports active overrides as editable', function () {
+    Carbon::setTestNow(CarbonImmutable::parse('2026-04-25 20:00:00', 'UTC'));
+
+    $owner = createChurchUser();
+    $service = createChurchService([
+        'service_date' => '2026-04-25 08:00:00',
+        'attendance_lock_override_until' => now('UTC')->addMinutes(AttendanceLockService::DEFAULT_OVERRIDE_MINUTES),
+        'attendance_lock_override_by' => $owner->id,
+        'attendance_lock_override_reason' => 'Late usher sheet reconciliation.',
+    ], $owner->church, $owner);
+
+    $this->actingAs($owner)
+        ->get(route('attendance.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('app/attendance/show')
+            ->where('service.lock_state', 'override')
+            ->where('service.is_locked', false)
+            ->where('can.mark', true)
+            ->where('can.override_lock', true));
+
+    Carbon::setTestNow();
 });
 
 test('service creation validates required fields and does not persist invalid payloads', function () {

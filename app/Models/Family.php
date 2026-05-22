@@ -127,6 +127,14 @@ class Family extends Model
 
     public function getMemberCountAttribute(): int
     {
+        if ($this->relationLoaded('members')) {
+            return $this->members->count();
+        }
+
+        if (array_key_exists('members_count', $this->attributes)) {
+            return (int) $this->attributes['members_count'];
+        }
+
         return $this->members()->count();
     }
 

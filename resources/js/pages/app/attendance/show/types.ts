@@ -1,14 +1,16 @@
+import type { AttendanceLockMeta } from '@/components/attendance/types';
 import type { ChurchLocalization } from '@/lib/church-localization';
 
 export type AttendanceStatusValue = 'present' | 'late' | 'absent' | 'excused';
 export type MemberStatusFilter = AttendanceStatusValue | 'unmarked' | 'all';
 export type AttendanceRosterView = 'list' | 'card';
 
-export interface AttendanceService {
+export interface AttendanceService extends AttendanceLockMeta {
     id: string;
     name: string;
     service_type: string;
     service_date: string;
+    present_count: number;
 }
 
 export interface AttendanceMember {
@@ -60,5 +62,6 @@ export interface AttendanceShowPageProps {
     can: {
         mark: boolean;
         update: boolean;
+        override_lock: boolean;
     };
 }

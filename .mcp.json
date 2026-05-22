@@ -2,10 +2,12 @@
     "mcpServers": {
         "laravel-boost": {
             "command": "php",
-            "args": [
-                "artisan",
-                "boost:mcp"
-            ]
+            "args": ["artisan", "boost:mcp"]
+        },
+        "Railway": {
+            "type": "stdio",
+            "command": "npx",
+            "args": ["-y", "@railway/mcp-server"]
         }
     }
 }

@@ -166,93 +166,109 @@ export function ActivityPulse({ joiners, birthdays, atRisk }: Props) {
                     </p>
                 </div>
                 <div className="mt-1 flex-1 overflow-hidden">
-                    <AnimatePresence mode="wait" initial={false}>
-                        <TabsContent
-                            key={`${tab}-${query}`}
-                            value={tab}
-                            className={'mt-0 h-full px-2 pb-2'}
-                        >
-                            <motion.div
-                                initial={{ opacity: 0, x: tabDirection * 14 }}
-                                animate={{
-                                    opacity: 1,
-                                    x: 0,
-                                    transition: {
-                                        duration: 0.24,
-                                        ease: EASE_OUT,
-                                    },
-                                }}
-                                exit={{
-                                    opacity: 0,
-                                    x: tabDirection * -10,
-                                    transition: {
-                                        duration: 0.18,
-                                        ease: EASE_OUT,
-                                    },
-                                }}
-                                className="h-full overflow-y-auto motion-reduce:transform-none"
+                    {TABS.map((range) => {
+                        const items = filteredByTab[range.key];
+
+                        return (
+                            <TabsContent
+                                key={range.key}
+                                value={range.key}
+                                className="mt-0 h-full px-2 pb-2"
                             >
-                                {filtered.length === 0 ? (
-                                    <div className="mx-2 mt-2 rounded-lg border border-dashed border-border/60 p-4 text-center">
-                                        <p className="text-sm font-medium">
-                                            Nothing in this window.
-                                        </p>
-                                        <p className="mt-1 text-[11px] text-muted-foreground">
-                                            Try a wider timeframe or clear your
-                                            search.
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <ul className="flex flex-col">
-                                        {filtered.map((item, i) => (
-                                            <motion.li
-                                                key={item.id}
-                                                className="motion-reduce:transform-none"
-                                            >
-                                                <Link
-                                                    href={
-                                                        // members.show(
-                                                        //     item.memberId,
-                                                        // ).url
-                                                        '#'
-                                                    }
-                                                    className="group/row grid grid-cols-[1.75rem_1fr] items-start gap-x-3 rounded-lg px-2 py-2.5 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-accent/60 motion-reduce:transition-none"
-                                                >
-                                                    <div className="relative flex w-7 justify-center">
-                                                        <KindIcon
-                                                            kind={item.kind}
-                                                        />
+                                <AnimatePresence mode="wait" initial={false}>
+                                    {tab === range.key ? (
+                                        <motion.div
+                                            key={`${range.key}-${query}`}
+                                            initial={{
+                                                opacity: 0,
+                                                x: tabDirection * 14,
+                                            }}
+                                            animate={{
+                                                opacity: 1,
+                                                x: 0,
+                                                transition: {
+                                                    duration: 0.24,
+                                                    ease: EASE_OUT,
+                                                },
+                                            }}
+                                            exit={{
+                                                opacity: 0,
+                                                x: tabDirection * -10,
+                                                transition: {
+                                                    duration: 0.18,
+                                                    ease: EASE_OUT,
+                                                },
+                                            }}
+                                            className="h-full overflow-y-auto motion-reduce:transform-none"
+                                        >
+                                            {items.length === 0 ? (
+                                                <div className="mx-2 mt-2 rounded-lg border border-dashed border-border/60 p-4 text-center">
+                                                    <p className="text-sm font-medium">
+                                                        Nothing in this window.
+                                                    </p>
+                                                    <p className="mt-1 text-[11px] text-muted-foreground">
+                                                        Try a wider timeframe or
+                                                        clear your search.
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <ul className="flex flex-col">
+                                                    {items.map((item, i) => (
+                                                        <motion.li
+                                                            key={item.id}
+                                                            className="motion-reduce:transform-none"
+                                                        >
+                                                            <Link
+                                                                href="#"
+                                                                className="group/row grid grid-cols-[1.75rem_1fr] items-start gap-x-3 rounded-lg px-2 py-2.5 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-accent/60 motion-reduce:transition-none"
+                                                            >
+                                                                <div className="relative flex w-7 justify-center">
+                                                                    <KindIcon
+                                                                        kind={
+                                                                            item.kind
+                                                                        }
+                                                                    />
 
-                                                        {i <
-                                                        filtered.length - 1 ? (
-                                                            <span
-                                                                aria-hidden
-                                                                className="absolute top-8 -bottom-2.5 left-1/2 h-6 w-0.5 -translate-x-1/2 rounded-full border-r border-dashed bg-transparent"
-                                                            />
-                                                        ) : null}
-                                                    </div>
+                                                                    {i <
+                                                                    items.length -
+                                                                        1 ? (
+                                                                        <span
+                                                                            aria-hidden
+                                                                            className="absolute top-8 -bottom-2.5 left-1/2 h-6 w-0.5 -translate-x-1/2 rounded-full border-r border-dashed bg-transparent"
+                                                                        />
+                                                                    ) : null}
+                                                                </div>
 
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-baseline justify-between gap-2">
-                                                            <p className="truncate text-[13px] font-medium">
-                                                                {item.title}
-                                                            </p>
-                                                            <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-                                                                {item.time}
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
-                                                            {item.detail}
-                                                        </p>
-                                                    </div>
-                                                </Link>
-                                            </motion.li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </motion.div>
-                        </TabsContent>
-                    </AnimatePresence>
+                                                                <div className="min-w-0">
+                                                                    <div className="flex items-baseline justify-between gap-2">
+                                                                        <p className="truncate text-[13px] font-medium">
+                                                                            {
+                                                                                item.title
+                                                                            }
+                                                                        </p>
+                                                                        <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                                                                            {
+                                                                                item.time
+                                                                            }
+                                                                        </span>
+                                                                    </div>
+                                                                    <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
+                                                                        {
+                                                                            item.detail
+                                                                        }
+                                                                    </p>
+                                                                </div>
+                                                            </Link>
+                                                        </motion.li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </motion.div>
+                                    ) : null}
+                                </AnimatePresence>
+                            </TabsContent>
+                        );
+                    })}
                 </div>
             </Tabs>
         </DashCard>

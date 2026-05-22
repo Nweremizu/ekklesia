@@ -35,7 +35,7 @@ class ServiceSettingsController extends Controller
         $church = $request->user()->church;
         Gate::authorize('view', $church);
 
-        $setting = $church->setting()->firstOrCreate([]);
+        $setting = $church->resolveSetting();
         $serviceTemplates = $setting->normalizedServiceTemplates();
 
         return Inertia::render('app/settings/services/edit', [

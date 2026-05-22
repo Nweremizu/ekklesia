@@ -14,6 +14,7 @@ use Override;
 
 #[Fillable([
     'church_id',
+    'member_id',
     'invited_by',
     'accepted_by',
     'email',
@@ -40,6 +41,11 @@ class Invitation extends Model
     public function church(): BelongsTo
     {
         return $this->belongsTo(Church::class);
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class);
     }
 
     public function inviter(): BelongsTo

@@ -14,12 +14,13 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import type { ChurchLocalization } from '@/lib/church-localization';
 
 type PendingInvitationsSectionProps = {
     pendingInvitations: PendingInvitation[];
     isOpen: boolean;
     canResend: boolean;
-    dateTimeFormatter: Intl.DateTimeFormat;
+    localization: ChurchLocalization;
     onOpenChange: (open: boolean) => void;
     onResendInvite: (invitationId: string) => void;
     onCopyInviteLink: (token: string) => void;
@@ -29,7 +30,7 @@ export function PendingInvitationsSection({
     pendingInvitations,
     isOpen,
     canResend,
-    dateTimeFormatter,
+    localization,
     onOpenChange,
     onResendInvite,
     onCopyInviteLink,
@@ -90,7 +91,7 @@ export function PendingInvitationsSection({
                                             <p className="text-xs text-muted-foreground">
                                                 {formatDateTime(
                                                     invitation.expires_at,
-                                                    dateTimeFormatter,
+                                                    localization,
                                                 )}
                                             </p>
                                         </div>

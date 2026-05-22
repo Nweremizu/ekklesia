@@ -78,6 +78,22 @@ class Church extends Model
         return $this->hasOne(ChurchSetting::class);
     }
 
+    public function resolveSetting(): ChurchSetting
+    {
+        $this->loadMissing('setting');
+
+        if ($this->setting instanceof ChurchSetting) {
+            return $this->setting;
+        }
+
+        $setting = $this->setting()->create([
+            ...ChurchSetting::defaultServiceConfiguration(),
+        ]);
+        $this->setRelation('setting', $setting);
+
+        return $setting;
+    }
+
     public function emailTemplates(): HasMany
     {
         return $this->hasMany(ChurchEmailTemplate::class);
