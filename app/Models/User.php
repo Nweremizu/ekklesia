@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserStatus;
+use App\Notifications\QueuedVerifyEmail;
 use App\Permissions\Permission;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -71,6 +71,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function invitees(): HasMany
     {
         return $this->hasMany(User::class, 'invited_by');
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new QueuedVerifyEmail);
     }
 
     // ── Status Helpers ───────────────────────────────────────────

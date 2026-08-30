@@ -11,4 +11,5 @@ Route::middleware(['auth', 'verified', 'active', 'has.church'])->group(function 
     require __DIR__.'/members.php';
     require __DIR__.'/team.php';
     require __DIR__.'/settings.php';
+    require __DIR__.'/visitors.php';
 });

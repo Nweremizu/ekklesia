@@ -44,20 +44,19 @@ export interface AttendanceSummary {
 
 export interface AttendanceShowPageProps {
     service: AttendanceService;
-    members: AttendanceMember[];
-    attendances: Record<string, AttendanceRecord>;
-    groups: AttendanceOption[];
-    families: AttendanceOption[];
+    /** Deferred — undefined until the roster follow-up request resolves. */
+    members: AttendanceMember[] | undefined;
+    /** Deferred — undefined until the roster follow-up request resolves. */
+    attendances: Record<string, AttendanceRecord> | undefined;
+    /** Deferred — undefined until the roster follow-up request resolves. */
+    groups: AttendanceOption[] | undefined;
+    /** Deferred — undefined until the roster follow-up request resolves. */
+    families: AttendanceOption[] | undefined;
     settings: {
         services: {
             attendance_capture_mode: string;
         };
         localization: ChurchLocalization;
-    };
-    stats: {
-        total: number;
-        present: number;
-        absent: number;
     };
     can: {
         mark: boolean;

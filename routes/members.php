@@ -6,6 +6,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MemberImportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('members')
@@ -15,6 +16,8 @@ Route::prefix('members')
         Route::post('/', [MemberController::class, 'store'])->name('store');
         Route::post('/bulk-destroy', [MemberController::class, 'bulkDestroy'])->name('bulk-destroy');
         Route::get('/export', [MemberController::class, 'exportMembers'])->name('export');
+        Route::get('/import', [MemberImportController::class, 'create'])->name('import.create');
+        Route::post('/import', [MemberImportController::class, 'store'])->name('import.store')->middleware('rate.imports');
         Route::post('/{member}/notes', [MemberController::class, 'storeNote'])->name('notes.store');
         Route::put('/{member}/notes/{note}', [MemberController::class, 'updateNote'])->name('notes.update');
         Route::delete('/{member}/notes/{note}', [MemberController::class, 'destroyNote'])->name('notes.destroy');

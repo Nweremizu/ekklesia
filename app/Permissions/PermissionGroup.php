@@ -25,6 +25,7 @@ enum PermissionGroup: string
     case USERS = 'users';
     case ROLES = 'roles';
     case SETTINGS = 'settings';
+    case VISITORS = 'visitors';
 
     public function label(): string
     {
@@ -42,6 +43,7 @@ enum PermissionGroup: string
             self::USERS => 'Team Members',
             self::ROLES => 'Roles & Permissions',
             self::SETTINGS => 'Settings',
+            self::VISITORS => 'Visitors & Pipeline',
         };
     }
 

@@ -2,6 +2,7 @@ import {
     CalendarCheck2,
     LayersIcon,
     Layout02Icon,
+    Megaphone01Icon,
     Settings01Icon,
     UserGroupIcon,
     Users,
@@ -10,6 +11,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { index as familiesIndex } from '@/actions/App/Http/Controllers/FamilyController';
 import { edit as editOrganization } from '@/actions/App/Http/Controllers/Settings/OrganizationSettingsController';
 import { index as teamIndex } from '@/actions/App/Http/Controllers/TeamController';
+import { index as pipelineIndex } from '@/actions/App/Http/Controllers/VisitorPipelineController';
 import { NavFooter } from '@/components/layout/nav-footer';
 import { NavMain } from '@/components/layout/nav-main';
 import { NavUser } from '@/components/layout/nav-user';
@@ -51,6 +53,11 @@ const baseNavItems: NavItem[] = [
         title: 'Attendance',
         href: '/attendance',
         icon: CalendarCheck2,
+    },
+    {
+        title: 'Outreach',
+        href: pipelineIndex.url(),
+        icon: Megaphone01Icon,
     },
 ];
 

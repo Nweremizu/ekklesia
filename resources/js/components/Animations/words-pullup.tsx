@@ -102,9 +102,11 @@ function WordsPullUpMultiStyle({
 function AnimatedParagraph({
     text,
     className,
+    color = '#DEDBC8',
 }: {
     text: string;
     className?: string;
+    color?: string;
 }) {
     const ref = useRef<HTMLParagraphElement>(null);
     const { scrollYProgress } = useScroll({
@@ -115,7 +117,7 @@ function AnimatedParagraph({
     const chars = text.split('');
 
     return (
-        <p ref={ref} className={className} style={{ color: '#DEDBC8' }}>
+        <p ref={ref} className={className} style={{ color }}>
             {chars.map((char, i) => (
                 <AnimatedLetter
                     key={i}

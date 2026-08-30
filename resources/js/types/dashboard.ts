@@ -106,4 +106,5 @@ export interface DashboardPageProps {
     recentJoiners: RecentJoiner[];
     demographics: DemographicsData;
     groupEngagement: GroupEngagementData;
+    visitorPipeline: import('./visitors').VisitorPipelineWidget | undefined;
 }

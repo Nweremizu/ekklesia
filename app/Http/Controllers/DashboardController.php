@@ -11,6 +11,7 @@ use App\Models\ChurchSetting;
 use App\Models\Group;
 use App\Models\Member;
 use App\Models\Service;
+use App\Services\Visitors\VisitorPipelineService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -82,6 +83,7 @@ class DashboardController extends Controller
             'recentJoiners' => $this->recentJoiners(limit: 6),
             'demographics' => $this->demographics($timezone),
             'groupEngagement' => $this->groupEngagement(limit: 5, timezone: $timezone),
+            'visitorPipeline' => fn () => $this->visitorPipelineWidget($request),
         ]);
     }
 
@@ -543,6 +545,32 @@ class DashboardController extends Controller
         return [
             'top_by_size' => $topBySize,
             'top_by_growth' => $topByGrowth,
+        ];
+    }
+
+    /**
+     * @return array{funnel_stats:array<string,int>,needs_follow_up:list<array{id:string,display_name:string,photo:string,pipeline_stage:string,first_visit_at:string|null}>}
+     */
+    private function visitorPipelineWidget(Request $request): array
+    {
+        $churchId = $request->user()?->church_id;
+
+        if (! $churchId) {
+            return ['funnel_stats' => [], 'needs_follow_up' => []];
+        }
+
+        $service = app(VisitorPipelineService::class);
+
+        return [
+            'funnel_stats' => $service->funnelStats($churchId),
+            'needs_follow_up' => $service->membersNeedingFollowUp($churchId, limit: 5)
+                ->map(fn (Member $m) => [
+                    'id' => $m->id,
+                    'display_name' => $m->display_name,
+                    'photo' => $m->profile_photo_url,
+                    'pipeline_stage' => $m->pipeline_stage->value,
+                    'first_visit_at' => $m->first_visit_at?->toDateString(),
+                ])->values()->all(),
         ];
     }
 

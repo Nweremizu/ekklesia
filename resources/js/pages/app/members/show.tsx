@@ -23,6 +23,7 @@ import { MemberAboutTab } from './show/member-about-tab';
 import { MemberActivityTab } from './show/member-activity-tab';
 import { MemberHeader } from './show/member-header';
 import { MemberNotesTab } from './show/member-notes-tab';
+import { MemberPipelineTab } from './show/member-pipeline-tab';
 import {
     buildMockMemberData,
     resolveMockMemberScenario,
@@ -33,6 +34,8 @@ export default function MemberShowPage({
     notes,
     activity,
     attendance,
+    pipeline,
+    followUps,
     can,
 }: PageProps) {
     const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -172,6 +175,11 @@ export default function MemberShowPage({
                             </span>
                         </TabsTrigger>
                         <TabsTrigger value="activity">Activity</TabsTrigger>
+                        {pipeline && (
+                            <TabsTrigger value="pipeline">
+                                Pipeline
+                            </TabsTrigger>
+                        )}
                     </TabsList>
 
                     <TabsContent value="about" className="mt-2">
@@ -200,6 +208,17 @@ export default function MemberShowPage({
                             attendance={pageAttendance}
                         />
                     </TabsContent>
+
+                    {pipeline && (
+                        <TabsContent value="pipeline" className="mt-2">
+                            <MemberPipelineTab
+                                member={pageMember}
+                                pipeline={pipeline}
+                                followUps={followUps}
+                                canManage={pageCan.manage_pipeline}
+                            />
+                        </TabsContent>
+                    )}
                 </Tabs>
             </div>
 

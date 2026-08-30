@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 use App\Enums\UserStatus;
+use App\Models\Church;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 
@@ -40,19 +41,38 @@ test('active unverified users are redirected to the verification notice and sent
     ])->assertRedirect(route('verification.notice'));
 
     $this->assertAuthenticatedAs($user);
-    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertSentTo($user, QueuedVerifyEmail::class);
 });
 
-test('pending users cannot log in even with valid credentials', function () {
+test('pending users without a church are redirected to church onboarding after login', function () {
     User::factory()->create([
         'email' => 'pending@example.com',
         'password' => 'password',
         'status' => UserStatus::PENDING->value,
+        'church_id' => null,
+    ]);
+
+    $this->post(route('login.store'), [
+        'email' => 'pending@example.com',
+        'password' => 'password',
+    ])->assertRedirect(route('onboarding.church'));
+
+    $this->assertAuthenticated();
+});
+
+test('pending invited users with a church are blocked from logging in', function () {
+    $church = Church::factory()->create();
+
+    User::factory()->create([
+        'email' => 'pending-invited@example.com',
+        'password' => 'password',
+        'status' => UserStatus::PENDING->value,
+        'church_id' => $church->id,
     ]);
 
     $this->from(route('login'))
         ->post(route('login.store'), [
-            'email' => 'pending@example.com',
+            'email' => 'pending-invited@example.com',
             'password' => 'password',
         ])
         ->assertRedirect(route('login'))

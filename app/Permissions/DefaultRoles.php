@@ -37,6 +37,7 @@ final class DefaultRoles
                 'description' => 'Full access to every feature in the church.',
                 'is_system' => true,
                 'permissions' => self::adminPermissions(),
+
             ],
         );
 
@@ -109,6 +110,10 @@ final class DefaultRoles
 
                 // Reports — view only
                 Permission::REPORTS_VIEW,
+
+                // Visitor pipeline & evangelism
+                Permission::VISITORS_VIEW,
+                Permission::VISITORS_MANAGE,
             ],
         );
     }

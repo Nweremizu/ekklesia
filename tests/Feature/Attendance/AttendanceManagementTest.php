@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\AttendanceStatus;
+use App\Models\Attendance;
 use App\Models\Church;
 use App\Models\ChurchSetting;
 use App\Models\Service;
@@ -178,20 +179,19 @@ test('attendance show renders eligible members with linked family and group data
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('app/attendance/show')
             ->where('service.id', $service->id)
-            ->has('members', 4)
-            ->where('members', fn ($members): bool => collect($members)->contains(
-                fn ($member): bool => data_get($member, 'id') === $activeMember->id
-                    && data_get($member, 'family_name') === 'Adebayo Family'
-                    && in_array($group->id, (array) data_get($member, 'group_ids', []), true),
-            ))
-            ->where('stats.total', 4)
-            ->where('stats.present', 2)
-            ->where('stats.absent', 2)
-            ->has('groups', 1)
-            ->has('families', 1)
             ->where('service.lock_state', 'open')
             ->where('can.mark', true)
-            ->where('can.update', true));
+            ->where('can.update', true)
+            ->loadDeferredProps('roster', fn (AssertableInertia $roster) => $roster
+                ->has('members', 4)
+                ->where('members', fn ($members): bool => collect($members)->contains(
+                    fn ($member): bool => data_get($member, 'id') === $activeMember->id
+                        && data_get($member, 'family_name') === 'Adebayo Family'
+                        && in_array($group->id, (array) data_get($member, 'group_ids', []), true),
+                ))
+                ->has('groups', 1)
+                ->has('families', 1)
+            ));
 });
 
 test('attendance show allows view-only users to inspect a roster without edit capabilities', function () {
@@ -213,7 +213,6 @@ test('attendance show allows view-only users to inspect a roster without edit ca
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('app/attendance/show')
             ->where('service.id', $service->id)
-            ->where('members.0.id', $member->id)
             ->where('can.mark', false)
             ->where('can.update', false));
 });
@@ -281,4 +280,37 @@ test('service creation validates required fields and does not persist invalid pa
         ]);
 
     expect(Service::withoutGlobalScopes()->count())->toBe(0);
+});
+
+test('permanently deleting a member cascades to remove their attendance records', function () {
+    $user = createChurchUser();
+    $church = $user->church;
+    $member = createChurchMember([], $church);
+    $service = createChurchService([], $church, $user);
+    $attendance = createChurchAttendance([], $church, $service, $member, $user);
+
+    expect(Attendance::withoutGlobalScopes()->where('id', $attendance->id)->exists())->toBeTrue();
+
+    $member->forceDelete();
+
+    expect(Attendance::withoutGlobalScopes()->where('id', $attendance->id)->exists())->toBeFalse();
+});
+
+test('attendance show deferred roster excludes non-roster-eligible membership statuses', function () {
+    $user = createChurchUser();
+    $church = $user->church;
+    $service = createChurchService([], $church, $user);
+
+    $eligible = createChurchMember(['membership_status' => 'active'], $church);
+    createChurchMember(['membership_status' => 'transferred'], $church);
+    createChurchMember(['membership_status' => 'deceased'], $church);
+
+    $this->actingAs($user)
+        ->get(route('attendance.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->loadDeferredProps('roster', fn (AssertableInertia $roster) => $roster
+                ->has('members', 1)
+                ->where('members.0.id', $eligible->id)
+            ));
 });

@@ -12,6 +12,7 @@ use App\Http\Middleware\RequirePermissionMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\ValidateUploadMiddleware;
 use App\Jobs\ForceDeleteChurchJob;
+use App\Models\Invitation;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -29,6 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->job(new ForceDeleteChurchJob)
             ->name('churches:force-delete')
             ->dailyAt('02:00')
+            ->withoutOverlapping()
+            ->onOneServer();
+
+        $schedule->command('model:prune', ['--model' => [Invitation::class]])
+            ->name('invitations:prune-expired')
+            ->dailyAt('03:00')
             ->withoutOverlapping()
             ->onOneServer();
     })

@@ -1,4 +1,4 @@
-import { ArrowRight02Icon } from '@hugeicons/core-free-icons';
+import { ArrowRight02Icon, ChurchIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@inertiajs/react';
 import { motion } from 'motion/react';
@@ -18,6 +18,22 @@ export function Hero({ primaryHref, primaryLabel }: HeroProps) {
         >
             <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-8">
                 <div className="lg:col-span-8">
+                    <motion.div
+                        initial={{ y: 16, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{
+                            duration: 0.7,
+                            delay: 0.2,
+                            ease: EASE_OUT,
+                        }}
+                        className="mb-3 inline-flex items-center gap-2 rounded-full border border-landing-accent/25 bg-black/20 px-3 py-1 text-[10px] text-landing-accent backdrop-blur-sm sm:text-xs"
+                    >
+                        <HugeiconsIcon
+                            icon={ChurchIcon}
+                            className="h-3.5 w-3.5"
+                        />
+                        <span>Church management, built for the continent</span>
+                    </motion.div>
                     <h1 className="text-3xl text-[22vw] leading-[0.85] font-medium tracking-tighter sm:text-[20vw] md:text-[18vw] lg:text-[16vw] xl:text-[15vw] 2xl:text-[16vw]">
                         <WordsPullUp text="Ekklesia" showDagger />
                     </h1>

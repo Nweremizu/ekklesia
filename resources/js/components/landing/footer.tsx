@@ -45,13 +45,13 @@ export default function LandingFooter({
         <footer
             ref={sectionRef}
             id="footer"
-            className="relative w-full overflow-hidden border-t border-white/10 bg-[#0A0A0A]"
+            className="dark relative w-full overflow-hidden border-t border-foreground/10 bg-surface-base text-foreground"
         >
             <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.1]" />
 
             <motion.div
                 aria-hidden
-                className="pointer-events-none absolute top-0 left-0 h-px w-[42vw] bg-[#DEDBC8]/60"
+                className="pointer-events-none absolute top-0 left-0 h-px w-[42vw] bg-landing-accent/60"
                 initial={{ x: '-12vw', opacity: 0 }}
                 animate={
                     inView
@@ -76,10 +76,10 @@ export default function LandingFooter({
                         animate={inView ? { opacity: 1, y: 0 } : {}}
                         transition={{ duration, ease: [0.16, 1, 0.3, 1] }}
                     >
-                        <p className="text-[11px] tracking-[0.12em] text-[#DEDBC8]/80 uppercase">
+                        <p className="text-[11px] tracking-[0.12em] text-landing-accent/80 uppercase">
                             Built for African congregations
                         </p>
-                        <h3 className="mt-4 max-w-[20ch] text-4xl leading-[0.9] font-medium tracking-tight text-[#DEDBC8] sm:text-5xl md:text-6xl xl:text-7xl">
+                        <h3 className="mt-4 max-w-[20ch] text-4xl leading-[0.9] font-medium tracking-tight text-landing-accent sm:text-5xl md:text-6xl xl:text-7xl">
                             Keep your church administration calm, accurate, and
                             connected.
                         </h3>
@@ -95,7 +95,7 @@ export default function LandingFooter({
                             ease: [0.16, 1, 0.3, 1],
                         }}
                     >
-                        <p className="max-w-[58ch] text-sm leading-relaxed text-gray-400 sm:text-base">
+                        <p className="max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
                             Ekklesia helps your team track people, attendance,
                             and giving in one place with pricing that stays
                             predictable month after month.
@@ -107,10 +107,10 @@ export default function LandingFooter({
                         >
                             <Link
                                 href={primaryHref}
-                                className="group inline-flex items-center gap-2 rounded-full bg-primary py-1 pr-1 pl-5 text-sm font-semibold text-black transition-all hover:gap-3 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] focus-visible:outline-none active:scale-[0.98] sm:text-base"
+                                className="group inline-flex items-center gap-2 rounded-full bg-landing-warm py-1 pr-1 pl-5 text-sm font-semibold text-landing-warm-foreground transition-all hover:gap-3 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-landing-warm/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base focus-visible:outline-none active:scale-[0.98] sm:text-base"
                             >
                                 <span>{primaryLabel}</span>
-                                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-primary transition-transform group-hover:scale-110 sm:h-10 sm:w-10">
+                                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-base text-landing-warm transition-transform group-hover:scale-110 sm:h-10 sm:w-10">
                                     <HugeiconsIcon
                                         icon={ArrowRight02Icon}
                                         className="h-4 w-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0"
@@ -120,13 +120,13 @@ export default function LandingFooter({
 
                             <a
                                 href="mailto:hello@ekklesia.app"
-                                className="inline-flex items-center rounded-full border border-[#DEDBC8]/35 px-5 py-2.5 text-sm font-medium text-[#DEDBC8] transition-colors hover:bg-[#DEDBC8]/10 focus-visible:ring-2 focus-visible:ring-[#DEDBC8]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] focus-visible:outline-none active:scale-[0.98] sm:text-base"
+                                className="inline-flex items-center rounded-full border border-landing-accent/35 px-5 py-2.5 text-sm font-medium text-landing-accent transition-colors hover:bg-landing-accent/10 focus-visible:ring-2 focus-visible:ring-landing-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base focus-visible:outline-none active:scale-[0.98] sm:text-base"
                             >
                                 Talk to our team
                             </a>
                         </div>
 
-                        <p className="mt-4 text-xs text-gray-500 sm:text-sm">
+                        <p className="mt-4 text-xs text-muted-foreground sm:text-sm">
                             Used by 200+ churches across Nigeria, Ghana, and
                             Kenya.
                         </p>
@@ -141,12 +141,12 @@ export default function LandingFooter({
                         delay: reducedMotion ? 0 : 0.2,
                         ease: [0.16, 1, 0.3, 1],
                     }}
-                    className="mt-10 origin-left border-t border-white/10"
+                    className="mt-10 origin-left border-t border-foreground/10"
                 />
 
                 <div className="mt-8 grid grid-cols-2 gap-8 text-sm md:grid-cols-6 md:gap-6">
                     <div className="md:col-span-2">
-                        <p className="text-xs font-medium tracking-wide text-[#DEDBC8] uppercase">
+                        <p className="text-xs font-medium tracking-wide text-landing-accent uppercase">
                             Product
                         </p>
                         <ul className="mt-3 space-y-2.5">
@@ -154,7 +154,7 @@ export default function LandingFooter({
                                 <li key={link.label}>
                                     <a
                                         href={link.href}
-                                        className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
+                                        className="text-muted-foreground transition-colors hover:text-landing-accent"
                                     >
                                         {link.label}
                                     </a>
@@ -164,7 +164,7 @@ export default function LandingFooter({
                     </div>
 
                     <div className="md:col-span-2">
-                        <p className="text-xs font-medium tracking-wide text-[#DEDBC8] uppercase">
+                        <p className="text-xs font-medium tracking-wide text-landing-accent uppercase">
                             Company
                         </p>
                         <ul className="mt-3 space-y-2.5">
@@ -172,7 +172,7 @@ export default function LandingFooter({
                                 <li key={link.label}>
                                     <a
                                         href={link.href}
-                                        className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
+                                        className="text-muted-foreground transition-colors hover:text-landing-accent"
                                     >
                                         {link.label}
                                     </a>
@@ -182,7 +182,7 @@ export default function LandingFooter({
                     </div>
 
                     <div className="col-span-2 md:col-span-2">
-                        <p className="text-xs font-medium tracking-wide text-[#DEDBC8] uppercase">
+                        <p className="text-xs font-medium tracking-wide text-landing-accent uppercase">
                             Legal
                         </p>
                         <ul className="mt-3 space-y-2.5">
@@ -191,14 +191,14 @@ export default function LandingFooter({
                                     {link.href.startsWith('/') ? (
                                         <Link
                                             href={link.href}
-                                            className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
+                                            className="text-muted-foreground transition-colors hover:text-landing-accent"
                                         >
                                             {link.label}
                                         </Link>
                                     ) : (
                                         <a
                                             href={link.href}
-                                            className="text-gray-400 transition-colors hover:text-[#DEDBC8]"
+                                            className="text-muted-foreground transition-colors hover:text-landing-accent"
                                         >
                                             {link.label}
                                         </a>
@@ -209,7 +209,7 @@ export default function LandingFooter({
                     </div>
                 </div>
 
-                <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-10 flex flex-col gap-2 border-t border-foreground/10 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                     <p>Ekklesia © 2026. Built for local church teams.</p>
                     <p>WhatsApp-first communication. African payment rails.</p>
                 </div>

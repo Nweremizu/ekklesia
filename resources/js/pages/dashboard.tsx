@@ -1,12 +1,14 @@
 import { Head, router } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'motion/react';
 import React, { useMemo, useState } from 'react';
 import { FadeInView } from '@/components/Animations/words-pullup';
 import { ActivityPulse } from '@/components/dashboard/activity-pulse';
 import { AtRiskTable } from '@/components/dashboard/at-risk-table';
 import { AttendanceChart } from '@/components/dashboard/attendance-chart';
+import { DashboardSkeleton } from '@/components/dashboard/dashboard-skeleton';
 import { GreetingHeader } from '@/components/dashboard/greeting-header';
-import type { RangeKey } from '@/components/dashboard/greeting-header';
 import { MetricCards } from '@/components/dashboard/metric-cards';
+import { VisitorPipelineWidget } from '@/components/dashboard/visitor-pipeline-widget';
 import {
     Select,
     SelectContent,
@@ -15,7 +17,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
-import { dashboard } from '@/routes';
+import { index as dashboard } from '@/actions/App/Http/Controllers/DashboardController';
 import type {
     AtRiskMember,
     AtRiskSummary,
@@ -1197,9 +1199,18 @@ function resolveMockScenario(): MockScenario | null {
     return null;
 }
 
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
 export default function Dashboard(props: DashboardPageProps) {
-    const [range, setRange] = useState<RangeKey>('last_week');
     const [filterReloading, setFilterReloading] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const handleRefreshData = () => {
+        setIsRefreshing(true);
+        router.reload({
+            onFinish: () => setIsRefreshing(false),
+        });
+    };
 
     // eslint-disable-next-line react-hooks/use-memo
     const mockScenario = useMemo(resolveMockScenario, []);
@@ -1247,7 +1258,10 @@ export default function Dashboard(props: DashboardPageProps) {
         <>
             <Head title="dashboard" />
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
-                <GreetingHeader range={range} onRangeChange={setRange} />
+                <GreetingHeader
+                    isRefreshing={isRefreshing}
+                    onRefreshData={handleRefreshData}
+                />
 
                 <FadeInView>
                     <section className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-xs md:flex-row md:items-center md:justify-between">
@@ -1304,28 +1318,55 @@ export default function Dashboard(props: DashboardPageProps) {
                         </div>
                     </section>
                 </FadeInView>
-                <div className="grid gap-5 lg:grid-cols-12">
-                    <div className="flex flex-col gap-5 lg:col-span-9">
-                        <MetricCards
-                            members={metricMembers}
-                            lastService={metricLastService}
-                            trend={metricTrend}
-                        />
-
-                        <AttendanceChart
-                            data={attendanceTrend}
-                            meta={attendanceTrendMeta}
-                        />
-                    </div>
-                    <div className="flex lg:col-span-3">
-                        <ActivityPulse
-                            joiners={activityJoiners}
-                            birthdays={activityBirthdays}
-                            atRisk={activityAtRiskMembers}
-                        />
-                    </div>
-                </div>
-                <AtRiskTable data={atRiskTableData} />
+                <AnimatePresence mode="sync" initial={false}>
+                    {isRefreshing ? (
+                        <motion.div
+                            key="skeleton"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.18, ease: EASE_OUT }}
+                        >
+                            <DashboardSkeleton />
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            key="content"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.22, ease: EASE_OUT }}
+                            className="flex flex-col gap-5"
+                        >
+                            <div className="grid gap-5 lg:grid-cols-12">
+                                <div className="flex flex-col gap-5 lg:col-span-9">
+                                    <MetricCards
+                                        members={metricMembers}
+                                        lastService={metricLastService}
+                                        trend={metricTrend}
+                                    />
+                                    <AttendanceChart
+                                        data={attendanceTrend}
+                                        meta={attendanceTrendMeta}
+                                    />
+                                </div>
+                                <div className="flex lg:col-span-3">
+                                    <ActivityPulse
+                                        joiners={activityJoiners}
+                                        birthdays={activityBirthdays}
+                                        atRisk={activityAtRiskMembers}
+                                    />
+                                </div>
+                            </div>
+                            <AtRiskTable data={atRiskTableData} />
+                            {props.visitorPipeline && (
+                                <VisitorPipelineWidget
+                                    data={props.visitorPipeline}
+                                />
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </>
     );

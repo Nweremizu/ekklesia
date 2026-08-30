@@ -90,7 +90,7 @@ test('invited registration prefers the explicit invitation role over the default
 
     $user = User::query()->where('email', 'invitee@example.com')->firstOrFail();
 
-    $response->assertRedirect(route('onboarding.post-registration'));
+    $response->assertRedirect(route('verification.notice'));
     $this->assertAuthenticatedAs($user);
 
     expect($user->church_id)->toBe($church->id)
@@ -133,7 +133,7 @@ test('invited registration falls back to the church default invite role', functi
         'invitation_token' => $invitation->token,
         'church_id' => $church->id,
         'inviter_id' => $inviter->id,
-    ])->assertRedirect(route('onboarding.post-registration'));
+    ])->assertRedirect(route('verification.notice'));
 
     expect(User::query()->where('email', 'default-role@example.com')->firstOrFail()->role_id)->toBe($defaultRole->id);
 });
@@ -185,7 +185,7 @@ test('invited registration falls back to the member role and links a matching me
         'invitation_token' => $invitation->token,
         'church_id' => $church->id,
         'inviter_id' => $inviter->id,
-    ])->assertRedirect(route('onboarding.post-registration'));
+    ])->assertRedirect(route('verification.notice'));
 
     $user = User::query()->where('email', 'member-link@example.com')->firstOrFail();
     $fallbackRole = Role::query()

@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\PipelineStage;
+use App\Enums\ReferralSource;
 use App\Models\Church;
 use App\Models\Member;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -77,5 +79,15 @@ class MemberFactory extends Factory
             'emergency_contact_phone' => $this->faker->phoneNumber(),
             'emergency_contact_relationship' => 'Sibling',
         ];
+    }
+
+    public function visitor(): static
+    {
+        return $this->state(fn () => [
+            'membership_status' => 'visitor',
+            'pipeline_stage' => PipelineStage::FirstTimer->value,
+            'first_visit_at' => now()->subWeeks(2)->toDateString(),
+            'referral_source' => ReferralSource::Friend->value,
+        ]);
     }
 }

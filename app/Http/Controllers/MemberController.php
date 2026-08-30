@@ -11,9 +11,12 @@ use App\Http\Requests\UpdateMemberRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\ChurchSetting;
 use App\Models\Family;
+use App\Models\FollowUp;
 use App\Models\Group;
 use App\Models\Member;
 use App\Models\MemberNote;
+use App\Permissions\Permission;
+use App\Services\Visitors\VisitorPipelineService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -242,9 +245,48 @@ class MemberController extends Controller
                         'status' => $a->status->value,
                     ]),
             ],
+            'pipeline' => $member->pipeline_stage ? [
+                'stage' => $member->pipeline_stage->value,
+                'stage_label' => $member->pipeline_stage->label(),
+                'stage_suggestion' => $member->pipeline_stage_suggestion?->value,
+                'stage_suggestion_label' => $member->pipeline_stage_suggestion?->label(),
+                'first_visit_at' => $member->first_visit_at?->toDateString(),
+                'visit_count' => app(VisitorPipelineService::class)->resolvedVisitCount($member),
+                'referral_source' => $member->referral_source?->value,
+                'referral_source_label' => $member->referral_source?->label(),
+                'referral_source_detail' => $member->referral_source_detail,
+                'last_follow_up_at' => $member->last_follow_up_at?->toDateString(),
+            ] : null,
+            'followUps' => Inertia::defer(fn () => FollowUp::withoutGlobalScopes()
+                ->where('member_id', $member->id)
+                ->where('church_id', $member->church_id)
+                ->with(['assignedTo:id,name', 'createdBy:id,name'])
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->map(fn (FollowUp $f) => [
+                    'id' => $f->id,
+                    'type' => $f->type->value,
+                    'type_label' => $f->type->label(),
+                    'priority' => $f->priority->value,
+                    'priority_color' => $f->priority->color(),
+                    'status' => $f->status->value,
+                    'status_label' => $f->status->label(),
+                    'subject' => $f->subject,
+                    'notes' => $f->notes,
+                    'outcome_notes' => $f->outcome_notes,
+                    'due_date' => $f->due_date?->toDateString(),
+                    'completed_at' => $f->completed_at?->toDateTimeString(),
+                    'assigned_to' => $f->assignedTo ? ['id' => $f->assignedTo->id, 'name' => $f->assignedTo->name] : null,
+                    'created_by' => $f->createdBy ? ['id' => $f->createdBy->id, 'name' => $f->createdBy->name] : null,
+                    'is_overdue' => $f->isOverdue(),
+                ])->all(),
+                'follow_ups',
+            ),
             'can' => [
                 'update' => request()->user()?->can('update', $member) ?? false,
                 'manageNotes' => request()->user()?->can('manageNotes', $member) ?? false,
+                'manage_pipeline' => request()->user()?->hasPermission(Permission::VISITORS_MANAGE) ?? false,
                 'delete' => $canDelete,
                 'delete_blocked_reason' => $hasLinkedUserAccount
                     ? 'This member is linked to a user account. Unlink the account before deletion.'

@@ -4,6 +4,7 @@ import {
     FadeInView,
     WordsPullUpMultiStyle,
 } from '@/components/Animations/words-pullup';
+import { ArchWindows } from '@/components/landing/arch-windows';
 import Features from '@/components/landing/features';
 import LandingFooter from '@/components/landing/footer';
 import { Hero } from '@/components/landing/hero';
@@ -19,19 +20,12 @@ export default function Welcome() {
     return (
         <>
             <Head title="Ekklesia - Church management for African Congregations" />
-            <div className="ekklesia-root min-h-screen bg-background text-foreground">
-                <section className="h-screen p-4 md:p-6">
+            <div className="ekklesia-root min-h-screen bg-landing-paper text-landing-ink">
+                <section className="dark h-screen p-4 md:p-6">
                     <div className="relative h-full w-full overflow-hidden rounded-2xl md:rounded-4xl">
-                        <video
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            className="absolute inset-0 h-full w-full object-cover"
-                            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_170732_8a9ccda6-5cff-4628-b164-059c500a2b41.mp4"
-                        />
-                        <div className="noise-overlay pointer-events-none absolute inset-0 opacity-[0.7] mix-blend-overlay" />
-                        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/30 via-transparent to-black/70" />
+                        <ArchWindows className="absolute inset-0 h-full w-full" />
+                        <div className="noise-overlay pointer-events-none absolute inset-0 opacity-[0.5] mix-blend-overlay" />
+                        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-surface-base/40 via-transparent to-surface-base/80" />
                         <Nav primaryHref={primaryHref} auth={auth} />
                         <Hero
                             primaryHref={primaryHref}
@@ -42,15 +36,15 @@ export default function Welcome() {
 
                 <section
                     id={'about'}
-                    className={'bg-background px-4 py-20 md:px-6 md:py-28'}
+                    className={'bg-landing-paper px-4 py-20 md:px-6 md:py-28'}
                 >
                     <div
                         className={
-                            'mx-auto max-w-6xl rounded-2xl bg-[#0D0D0D] p-8 text-center md:p-16'
+                            'mx-auto max-w-6xl rounded-2xl bg-landing-paper-muted p-8 text-center md:p-16'
                         }
                     >
                         <FadeInView>
-                            <p className="font-serif! text-[10px] text-muted-foreground sm:text-xs md:text-sm">
+                            <p className="font-serif! text-[10px] text-landing-warm sm:text-xs md:text-sm">
                                 Built for the African church
                             </p>
                         </FadeInView>
@@ -77,6 +71,7 @@ export default function Welcome() {
                             <AnimatedParagraph
                                 className="w-full text-xs leading-relaxed wrap-break-word sm:text-sm md:text-base"
                                 text="We learned that Planning Center was never designed for Oshodi or Kumasi. So we built Ekklesia — a platform where your pastor dashboard, tithe records, WhatsApp broadcasts, and attendance sheets live in one place, priced honestly for the continent."
+                                color="var(--landing-ink)"
                             />
                         </div>
 
@@ -90,7 +85,7 @@ export default function Welcome() {
                                     <div className="font-serif text-4xl font-bold sm:text-3xl">
                                         {stat.value}
                                     </div>
-                                    <div className="mt-1 text-sm text-gray-500">
+                                    <div className="mt-1 text-sm text-landing-ink-muted">
                                         {stat.label}
                                     </div>
                                 </FadeInView>

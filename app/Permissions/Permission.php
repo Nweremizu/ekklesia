@@ -84,6 +84,10 @@ enum Permission: string
     case ROLES_VIEW = 'roles.view';
     case ROLES_MANAGE = 'roles.manage';
 
+    // Visitor pipeline & evangelism outreach
+    case VISITORS_VIEW = 'visitors.view';
+    case VISITORS_MANAGE = 'visitors.manage';
+
     // Church settings
     case SETTINGS_VIEW = 'settings.view';
     case SETTINGS_MANAGE = 'settings.manage';

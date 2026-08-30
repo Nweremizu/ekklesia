@@ -6,8 +6,10 @@ namespace App\Models;
 
 use Database\Factories\InvitationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
@@ -27,7 +29,16 @@ use Override;
 class Invitation extends Model
 {
     /** @use HasFactory<InvitationFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, MassPrunable;
+
+    /** @return Builder<Invitation> */
+    public function prunable(): Builder
+    {
+        // Prune invitations that expired without being accepted, after a 30-day grace period.
+        return static::query()
+            ->whereNull('accepted_at')
+            ->where('expires_at', '<', now()->subDays(30));
+    }
 
     #[Override]
     protected function casts(): array

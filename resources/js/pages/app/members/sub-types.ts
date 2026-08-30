@@ -1,4 +1,8 @@
 import type { Gender, MembershipStatus, MembershipType } from '@/types';
+import type {
+    MemberFollowUpRow,
+    MemberPipelineInfo,
+} from '@/types/visitors';
 
 type NoteType =
     | 'general'
@@ -63,9 +67,12 @@ interface PageProps {
         attended_count: number;
         last_services: AttendanceService[];
     };
+    pipeline: MemberPipelineInfo | null;
+    followUps: MemberFollowUpRow[] | undefined;
     can: {
         update: boolean;
         manageNotes: boolean;
+        manage_pipeline: boolean;
         delete: boolean;
         delete_blocked_reason: string | null;
     };
@@ -93,6 +100,8 @@ export type {
     PageProps,
     NoteFormData,
     NoteType,
+    MemberPipelineInfo,
+    MemberFollowUpRow,
 };
 
 export { NOTE_TYPES };

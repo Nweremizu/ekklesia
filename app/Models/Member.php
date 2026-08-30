@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\MembershipStatus;
 use App\Enums\MembershipType;
+use App\Enums\PipelineStage;
+use App\Enums\ReferralSource;
 use App\Observers\MemberObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Override;
@@ -50,6 +53,13 @@ use Override;
     'emergency_contact_name',
     'emergency_contact_phone',
     'emergency_contact_relationship',
+    'pipeline_stage',
+    'first_visit_at',
+    'visit_count_override',
+    'referral_source',
+    'referral_source_detail',
+    'last_follow_up_at',
+    'pipeline_stage_suggestion',
 ])]
 class Member extends Model
 {
@@ -65,6 +75,11 @@ class Member extends Model
             'salvation_date' => 'date',
             'membership_status' => MembershipStatus::class,
             'membership_type' => MembershipType::class,
+            'pipeline_stage' => PipelineStage::class,
+            'pipeline_stage_suggestion' => PipelineStage::class,
+            'first_visit_at' => 'date',
+            'last_follow_up_at' => 'date',
+            'referral_source' => ReferralSource::class,
         ];
     }
 
@@ -155,6 +170,16 @@ class Member extends Model
         return $this->hasOne(Attendance::class)->ofMany('created_at', 'max');
     }
 
+    public function followUps(): HasMany
+    {
+        return $this->hasMany(FollowUp::class);
+    }
+
+    public function pendingFollowUps(): HasMany
+    {
+        return $this->hasMany(FollowUp::class)->pending();
+    }
+
     // ── Computed Attributes ──────────────────────────────────────────────
     public function getFullNameAttribute(): string
     {
@@ -242,6 +267,27 @@ class Member extends Model
             );
     }
 
+    public function scopeInPipeline(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereNotNull('pipeline_stage')
+                ->orWhereIn('membership_status', [
+                    MembershipStatus::Visitor->value,
+                    MembershipStatus::Prospect->value,
+                ]);
+        });
+    }
+
+    public function scopeAtStage(Builder $query, PipelineStage $stage): Builder
+    {
+        return $query->where('pipeline_stage', $stage);
+    }
+
+    public function scopeWithPendingFollowUps(Builder $query): Builder
+    {
+        return $query->whereHas('followUps', fn (Builder $q) => $q->pending());
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────
     public function isActive(): bool
     {
@@ -251,5 +297,15 @@ class Member extends Model
     public function hasUserAccount(): bool
     {
         return $this->user_id !== null;
+    }
+
+    public function isInVisitorFunnel(): bool
+    {
+        return $this->pipeline_stage?->isVisitorStage() ?? false;
+    }
+
+    public function isEvangelismContact(): bool
+    {
+        return $this->pipeline_stage?->isPreAttendance() ?? false;
     }
 }

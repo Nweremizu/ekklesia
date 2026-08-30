@@ -6,6 +6,7 @@ use App\Enums\UserStatus;
 use App\Models\Attendance;
 use App\Models\Church;
 use App\Models\Family;
+use App\Models\FollowUp;
 use App\Models\Group;
 use App\Models\Member;
 use App\Models\Role;
@@ -259,6 +260,33 @@ function attachMemberToGroup(Group $group, Member $member, array $attributes = [
         'left_at' => null,
         'created_at' => now(),
         'updated_at' => now(),
+        ...$attributes,
+    ]);
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function createFollowUp(array $attributes = [], ?Member $member = null, ?Church $church = null): FollowUp
+{
+    $church ??= createChurchUser()->church;
+    $member ??= createChurchMember([], $church);
+
+    return FollowUp::withoutGlobalScopes()->create([
+        'church_id' => $church->id,
+        'member_id' => $member->id,
+        'assigned_to' => null,
+        'created_by' => null,
+        'completed_by' => null,
+        'type' => 'phone_call',
+        'priority' => 'normal',
+        'status' => 'pending',
+        'subject' => null,
+        'notes' => null,
+        'outcome_notes' => null,
+        'due_date' => now()->addDays(3)->toDateString(),
+        'completed_at' => null,
+        'pipeline_stage_at_creation' => 'first_timer',
         ...$attributes,
     ]);
 }

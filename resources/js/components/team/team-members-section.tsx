@@ -1,4 +1,4 @@
-import { UserMinus01Icon } from '@hugeicons/core-free-icons';
+import { LockIcon, UserMinus01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { DashCard } from '@/components/dashboard/metric-card';
 import { TeamStatusBadge } from '@/components/team/status-badge';
@@ -117,10 +117,10 @@ export function TeamMembersSection({
 
                                         <TableCell>
                                             {canEditRole ? (
-                                                <div className="flex flex-wrap items-center gap-2">
+                                                <div className="flex items-center gap-2">
                                                     <NativeSelect
                                                         value={draftRole}
-                                                        className="w-52"
+                                                        className="w-44"
                                                         onChange={(event) =>
                                                             onRoleChange(
                                                                 user.id,
@@ -135,44 +135,38 @@ export function TeamMembersSection({
                                                         {roleOptions.map(
                                                             (role) => (
                                                                 <NativeSelectOption
-                                                                    key={
-                                                                        role.id
-                                                                    }
-                                                                    value={
-                                                                        role.id
-                                                                    }
+                                                                    key={role.id}
+                                                                    value={role.id}
                                                                 >
                                                                     {role.name}
                                                                 </NativeSelectOption>
                                                             ),
                                                         )}
                                                     </NativeSelect>
-                                                    <Button
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="outline"
-                                                        disabled={
-                                                            !hasRoleChange
-                                                        }
-                                                        onClick={() =>
-                                                            onSaveRole(user)
-                                                        }
-                                                    >
-                                                        Save
-                                                    </Button>
+                                                    {hasRoleChange && (
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            onClick={() =>
+                                                                onSaveRole(user)
+                                                            }
+                                                        >
+                                                            Save
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             ) : (
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-1.5">
                                                     <span className="text-sm text-muted-foreground">
-                                                        {user.role?.name ??
-                                                            'No role'}
+                                                        {user.role?.name ?? 'No role'}
                                                     </span>
                                                     {isOwner && (
-                                                        <span className="text-xs text-muted-foreground">
-                                                            Ownership can only
-                                                            be transferred in
-                                                            Settings.
-                                                        </span>
+                                                        <HugeiconsIcon
+                                                            icon={LockIcon}
+                                                            className="size-3 shrink-0 text-muted-foreground/60"
+                                                            aria-label="Owner — transfer in Settings"
+                                                        />
                                                     )}
                                                 </div>
                                             )}
@@ -197,28 +191,27 @@ export function TeamMembersSection({
                                                     <Button
                                                         type="button"
                                                         size="sm"
-                                                        variant="destructive"
-                                                        className="gap-2"
+                                                        variant="ghost"
+                                                        className="size-8 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                        title="Deactivate user"
                                                         onClick={() =>
-                                                            onDeactivateUser(
-                                                                user,
-                                                            )
+                                                            onDeactivateUser(user)
                                                         }
                                                     >
                                                         <HugeiconsIcon
-                                                            icon={
-                                                                UserMinus01Icon
-                                                            }
+                                                            icon={UserMinus01Icon}
                                                             className="size-4"
                                                             aria-hidden
                                                         />
-                                                        Deactivate
+                                                        <span className="sr-only">
+                                                            Deactivate
+                                                        </span>
                                                     </Button>
                                                 ) : (
                                                     <span className="text-xs text-muted-foreground">
                                                         {isCurrentUser
                                                             ? 'Current user'
-                                                            : '-'}
+                                                            : '—'}
                                                     </span>
                                                 )}
                                             </div>

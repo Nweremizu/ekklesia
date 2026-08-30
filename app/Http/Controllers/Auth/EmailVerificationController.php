@@ -51,11 +51,17 @@ class EmailVerificationController extends Controller
             $request->fulfill();
             $user = $request->user();
 
-            // If this user was created via an invitation and is still pending,
-            // mark them active upon successful email verification.
-            if ($user && method_exists($user, 'isPending') && $user->isPending() && $user->invited_by) {
+            // Invited users are activated on email verification.
+            if ($user && $user->isPending() && $user->invited_by) {
                 $user->activate();
             }
+        }
+
+        $user = $request->user();
+
+        // Direct registrants without a church must complete onboarding next.
+        if ($user && ! $user->church_id) {
+            return redirect()->route('onboarding.church');
         }
 
         return redirect()->route('dashboard');

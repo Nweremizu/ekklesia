@@ -8,7 +8,7 @@ export default function Pricing() {
     return (
         <section
             id="pricing"
-            className="relative min-h-screen bg-black px-4 py-20 md:px-6 md:py-28"
+            className="relative min-h-screen bg-landing-paper-muted px-4 py-20 md:px-6 md:py-28"
         >
             <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.10]" />
 
@@ -18,7 +18,7 @@ export default function Pricing() {
                         className="text-2xl font-medium sm:text-3xl md:text-4xl lg:text-5xl"
                         text="Honest pricing for every congregation."
                     />
-                    <p className="mt-4 text-sm text-neutral-500 sm:text-base">
+                    <p className="mt-4 text-sm text-landing-ink-muted sm:text-base">
                         No per-member fees. No foreign exchange surprises.
                     </p>
                 </div>
@@ -27,7 +27,7 @@ export default function Pricing() {
                     {/* Starter */}
                     <CardReveal
                         delay={0}
-                        className="flex flex-1 flex-col justify-between rounded-2xl bg-[#181818] p-6 sm:p-8"
+                        className="flex flex-1 flex-col justify-between rounded-2xl border border-landing-ink/10 bg-landing-paper p-6 sm:p-8"
                     >
                         <div>
                             <div>
@@ -38,11 +38,11 @@ export default function Pricing() {
                                     <span className="font-serif text-4xl font-bold">
                                         ₦0
                                     </span>
-                                    <span className="text-sm text-gray-500">
+                                    <span className="text-sm text-landing-ink-muted">
                                         /mo
                                     </span>
                                 </div>
-                                <p className="mt-2 text-xs text-gray-500">
+                                <p className="mt-2 text-xs text-landing-ink-muted">
                                     For small churches getting started
                                 </p>
                             </div>
@@ -56,7 +56,7 @@ export default function Pricing() {
                                 ].map((item) => (
                                     <li
                                         key={item}
-                                        className="flex items-start gap-2 text-xs text-gray-400 sm:text-sm"
+                                        className="flex items-start gap-2 text-xs text-landing-ink-muted sm:text-sm"
                                     >
                                         <HugeiconsIcon
                                             icon={Check}
@@ -69,10 +69,7 @@ export default function Pricing() {
                         </div>
                         <Link
                             href={'#'}
-                            className="mt-8 inline-flex w-full items-center justify-center rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[#DEDBC8]/10"
-                            style={{
-                                borderColor: 'rgba(222, 219, 200, 0.4)',
-                            }}
+                            className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-landing-warm/40 px-5 py-2.5 text-sm font-medium text-landing-warm transition-colors hover:bg-landing-warm/10"
                         >
                             Get started free
                         </Link>
@@ -81,17 +78,11 @@ export default function Pricing() {
                     {/* Growth */}
                     <CardReveal
                         delay={0.15}
-                        className="relative rounded-2xl bg-[#181818] p-6 ring-1 sm:p-8"
+                        className="dark relative rounded-2xl bg-surface-elevated p-6 text-foreground ring-1 ring-landing-accent/15 sm:p-8"
                     >
                         <div className="absolute inset-0 rounded-2xl ring-1" />
                         <div className="relative">
-                            <span
-                                className="inline-block rounded-full px-3 py-1 text-[10px] font-medium"
-                                // style={{
-                                //     backgroundColor: `${ACCENT}26`,
-                                //     color: ACCENT,
-                                // }}
-                            >
+                            <span className="inline-block rounded-full bg-landing-accent/15 px-3 py-1 text-[10px] font-medium text-landing-accent">
                                 Most popular
                             </span>
                             <h3 className="mt-4 text-sm font-semibold">
@@ -101,14 +92,14 @@ export default function Pricing() {
                                 <span className="font-serif text-4xl font-bold">
                                     ₦15,000
                                 </span>
-                                <span className="text-sm text-gray-500">
+                                <span className="text-sm text-muted-foreground">
                                     /mo
                                 </span>
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                                 billed annually
                             </p>
-                            <p className="mt-2 text-xs text-gray-500">
+                            <p className="mt-2 text-xs text-muted-foreground">
                                 For growing congregations
                             </p>
                             <ul className="mt-6 space-y-3">
@@ -123,7 +114,7 @@ export default function Pricing() {
                                 ].map((item) => (
                                     <li
                                         key={item}
-                                        className="flex items-start gap-2 text-xs text-gray-400 sm:text-sm"
+                                        className="flex items-start gap-2 text-xs text-muted-foreground sm:text-sm"
                                     >
                                         <HugeiconsIcon
                                             icon={Check}
@@ -135,7 +126,7 @@ export default function Pricing() {
                             </ul>
                             <Link
                                 href={'#'}
-                                className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-black transition-opacity hover:opacity-90"
+                                className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-landing-warm px-5 py-2.5 text-sm font-semibold text-landing-warm-foreground transition-opacity hover:opacity-90"
                             >
                                 Start free trial
                             </Link>
@@ -145,7 +136,7 @@ export default function Pricing() {
                     {/* Cathedral */}
                     <CardReveal
                         delay={0.3}
-                        className="flex flex-1 flex-col justify-between rounded-2xl bg-[#181818] p-6 sm:p-8"
+                        className="flex flex-1 flex-col justify-between rounded-2xl border border-landing-ink/10 bg-landing-paper p-6 sm:p-8"
                     >
                         <div>
                             <div>
@@ -157,7 +148,7 @@ export default function Pricing() {
                                         Custom
                                     </span>
                                 </div>
-                                <p className="mt-2 text-xs text-gray-500">
+                                <p className="mt-2 text-xs text-landing-ink-muted">
                                     For large churches and networks
                                 </p>
                             </div>
@@ -171,7 +162,7 @@ export default function Pricing() {
                                 ].map((item) => (
                                     <li
                                         key={item}
-                                        className="flex items-start gap-2 text-xs text-gray-400 sm:text-sm"
+                                        className="flex items-start gap-2 text-xs text-landing-ink-muted sm:text-sm"
                                     >
                                         <HugeiconsIcon
                                             icon={Check}
@@ -184,17 +175,14 @@ export default function Pricing() {
                         </div>
                         <a
                             href="mailto:hello@ekklesia.app"
-                            className="mt-8 inline-flex w-full items-center justify-center rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[#DEDBC8]/10"
-                            style={{
-                                borderColor: 'rgba(222, 219, 200, 0.4)',
-                            }}
+                            className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-landing-warm/40 px-5 py-2.5 text-sm font-medium text-landing-warm transition-colors hover:bg-landing-warm/10"
                         >
                             Contact us
                         </a>
                     </CardReveal>
                 </div>
 
-                <p className="mt-10 text-center text-xs text-neutral-500">
+                <p className="mt-10 text-center text-xs text-landing-ink-muted">
                     All plans include a 30-day free trial. No credit card
                     required.
                 </p>
@@ -208,10 +196,6 @@ type CTAProps = {
     primaryLabel: string;
 };
 
-const CTA_ACCENT_BORDER = 'rgba(222, 219, 200, 0.4)';
-const CTA_STAT_BORDER = 'rgba(222, 219, 200, 0.12)';
-const CTA_GLOW = 'rgba(222, 219, 200, 0.08)';
-
 const CTA_STATS = [
     { k: '< 1hr', v: 'Setup time' },
     { k: '30 days', v: 'Free trial' },
@@ -221,22 +205,16 @@ const CTA_STATS = [
 
 export function CTA({ primaryHref, primaryLabel }: CTAProps) {
     return (
-        <section className="bg-black px-4 py-20 md:px-6 md:py-28">
+        <section className="dark bg-surface-base px-4 py-20 text-foreground md:px-6 md:py-28">
             <div className="mx-auto max-w-6xl">
-                <CardReveal className="relative overflow-hidden rounded-3xl bg-[#0D0D0D] p-8 ring-1 ring-white/5 sm:p-12 md:p-16">
+                <CardReveal className="relative overflow-hidden rounded-3xl bg-surface-raised p-8 ring-1 ring-foreground/5 sm:p-12 md:p-16">
                     <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.12]" />
-                    <div
-                        className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full blur-3xl"
-                        style={{ backgroundColor: CTA_GLOW }}
-                    />
-                    <div
-                        className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full blur-3xl"
-                        style={{ backgroundColor: CTA_GLOW }}
-                    />
+                    <div className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full bg-landing-accent/8 blur-3xl" />
+                    <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-landing-accent/8 blur-3xl" />
 
                     <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
                         <div>
-                            <span className="inline-block rounded-full bg-[#DEDBC8]/15 px-3 py-1 text-[10px] font-medium text-[#DEDBC8] sm:text-xs">
+                            <span className="inline-block rounded-full bg-landing-accent/15 px-3 py-1 text-[10px] font-medium text-landing-accent sm:text-xs">
                                 Ready when you are
                             </span>
                             <h2 className="mt-5 text-3xl leading-[1.05] font-medium tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
@@ -245,7 +223,7 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                                     this Sunday.
                                 </span>
                             </h2>
-                            <p className="mt-5 max-w-xl text-sm leading-relaxed text-gray-400 sm:text-base">
+                            <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                                 Set up member profiles, start tracking
                                 attendance, and send your first WhatsApp
                                 broadcast in under an hour. No onboarding fees,
@@ -255,10 +233,10 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                             <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                                 <Link
                                     href={primaryHref}
-                                    className="group inline-flex items-center gap-2 rounded-full bg-primary py-1 pr-1 pl-5 text-sm font-semibold text-black transition-all hover:gap-3 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none sm:text-base"
+                                    className="group inline-flex items-center gap-2 rounded-full bg-landing-warm py-1 pr-1 pl-5 text-sm font-semibold text-landing-warm-foreground transition-all hover:gap-3 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-landing-warm/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base focus-visible:outline-none sm:text-base"
                                 >
                                     <span>{primaryLabel}</span>
-                                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-primary transition-transform group-hover:scale-110 sm:h-10 sm:w-10">
+                                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-base text-landing-warm transition-transform group-hover:scale-110 sm:h-10 sm:w-10">
                                         <HugeiconsIcon
                                             icon={ArrowRight02Icon}
                                             className="h-4 w-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0"
@@ -267,10 +245,7 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                                 </Link>
                                 <Link
                                     href={contact()}
-                                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium text-[#DEDBC8] transition-colors hover:bg-[#DEDBC8]/10 focus-visible:ring-2 focus-visible:ring-[#DEDBC8]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none sm:text-base"
-                                    style={{
-                                        borderColor: CTA_ACCENT_BORDER,
-                                    }}
+                                    className="inline-flex items-center gap-2 rounded-full border border-landing-accent/40 px-5 py-2.5 text-sm font-medium text-landing-accent transition-colors hover:bg-landing-accent/10 focus-visible:ring-2 focus-visible:ring-landing-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base focus-visible:outline-none sm:text-base"
                                 >
                                     Talk to our team
                                 </Link>
@@ -286,15 +261,12 @@ export function CTA({ primaryHref, primaryLabel }: CTAProps) {
                             {CTA_STATS.map((stat) => (
                                 <div
                                     key={stat.v}
-                                    className="rounded-2xl border bg-white/2 p-4 sm:p-5"
-                                    style={{
-                                        borderColor: CTA_STAT_BORDER,
-                                    }}
+                                    className="rounded-2xl border border-landing-accent/12 bg-foreground/2 p-4 sm:p-5"
                                 >
-                                    <div className="text-xl font-bold tracking-tight text-[#DEDBC8] sm:text-2xl">
+                                    <div className="text-xl font-bold tracking-tight text-landing-accent sm:text-2xl">
                                         {stat.k}
                                     </div>
-                                    <div className="mt-1 text-xs text-gray-400">
+                                    <div className="mt-1 text-xs text-muted-foreground">
                                         {stat.v}
                                     </div>
                                 </div>

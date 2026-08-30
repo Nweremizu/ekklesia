@@ -9,6 +9,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,10 +41,21 @@ class LoginController extends Controller
         }
 
         if ($user?->isPending()) {
+            if ($user->church_id) {
+                // Invited user with a church is awaiting admin approval — block login.
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')
+                    ->withErrors(['email' => 'Your account is pending approval. Please check your email.']);
+            }
+
+            // Direct registrant without a church — guide to workspace setup.
             return redirect()->route('onboarding.church');
         }
 
-        // Re-engage users who abandoned onboarding (verified email but no church started)
+        // Re-engage users who abandoned onboarding (verified email but no church yet)
         if ($user && $user->hasVerifiedEmail() && ! $user->hasStartedOnboarding()) {
             return redirect()->route('onboarding.church');
         }

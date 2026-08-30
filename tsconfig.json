@@ -109,6 +109,7 @@
         "skipLibCheck": true /* Skip type checking all .d.ts files. */,
         "baseUrl": ".",
         "paths": {
+            "@/routes": ["./resources/js-routes-out/routes/index.ts"],
             "@/*": ["./resources/js/*"]
         },
         "jsx": "react-jsx"
@@ -116,6 +117,7 @@
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",
-        "resources/js/**/*.tsx"
+        "resources/js/**/*.tsx",
+        "resources/js-routes-out/**/*.ts"
     ]
 }
